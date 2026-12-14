@@ -206,7 +206,18 @@
     color: var(--brand); background: var(--brand-tint);
     border-color: var(--brand-border); font-weight: 600;
   }
+  .chip.is-disabled {
+    opacity: 0.38; pointer-events: none; cursor: not-allowed;
+  }
   .chip-sm { min-height: 28px; padding: 4px 10px; font-size: 12.5px; border-radius: 6px; }
+  .spec-chip {
+    min-height: 32px; padding: 5px 10px; border-radius: 7px;
+    font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .spec-more-btn {
+    background: var(--bg-surface); color: var(--link); font-weight: 500;
+    border-color: rgba(87, 107, 149, 0.32);
+  }
 
   /* Distinct Series Dropdown Trigger (Unmistakable select affordance vs flat quick chips) */
   .series-dropdown-btn {
@@ -640,17 +651,43 @@
   .list-max-yen { font-size: 12px; font-weight: 600; color: var(--price-red); }
   .list-max-num { font-size: 16px; font-weight: 700; color: var(--price-red); letter-spacing: -0.02em; }
 
-  /* Detail Page: Single-Screen Precision Layout */
+  /* Detail Page: Compact First-Screen Identity + Multi-Spec Hub */
   .detail-wrap { min-height: 100%; display: flex; flex-direction: column; }
   .detail-main { flex: 1; padding-bottom: 16px; }
-  .detail-head { padding: 13px 14px 11px; }
-  .detail-title-row { display: flex; align-items: center; gap: 8px; }
-  .detail-title-txt {
-    font-size: var(--fs-h1); font-weight: 700; color: var(--ink-1); line-height: 1.3;
-    letter-spacing: -0.015em; flex: 1; min-width: 0; cursor: pointer;
-    display: flex; align-items: center; gap: 5px;
+  .detail-hero-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
   }
-  .detail-copy-ico { color: var(--ink-3); flex-shrink: 0; display: inline-flex; }
+  .detail-thumb-box {
+    position: relative; width: 76px; height: 76px; flex-shrink: 0;
+    border-radius: 12px; overflow: hidden; cursor: pointer;
+    background: #F0F1F4; border: 0.5px solid var(--hairline);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.14s ease, opacity 0.14s ease;
+  }
+  .detail-thumb-box:active { transform: scale(0.96); opacity: 0.88; }
+  .detail-thumb-box img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .detail-thumb-badge {
+    position: absolute; right: 4px; bottom: 4px;
+    padding: 1px 5px; border-radius: 99px;
+    background: rgba(17, 24, 39, 0.72); color: #FFFFFF;
+    font-size: 10.5px; font-weight: 600; line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-hero-info { flex: 1; min-width: 0; }
+  .detail-title-row { display: flex; align-items: center; gap: 6px; }
+  .detail-title-txt {
+    font-size: 17.5px; font-weight: 700; color: var(--ink-1); line-height: 1.28;
+    letter-spacing: -0.015em; flex: 1; min-width: 0; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 4px;
+  }
+  .detail-title-name {
+    min-width: 0; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .detail-copy-ico { color: var(--ink-3); flex-shrink: 0; display: inline-flex; margin-top: 4px; }
   .detail-cat-pill {
     flex-shrink: 0; padding: 2px 7px; border-radius: 5px;
     font-size: 12px; font-weight: 500;
@@ -658,18 +695,33 @@
   }
   .detail-meta-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 5px; font-size: 12.5px; color: var(--ink-2); line-height: 1.35;
+    margin-top: 4px; font-size: 12.5px; color: var(--ink-2); line-height: 1.35;
   }
   .detail-meta-left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .detail-meta-time { flex-shrink: 0; font-size: 12px; color: rgba(0, 0, 0, 0.45); font-variant-numeric: tabular-nums; }
+  .detail-meta-sub {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 5px; font-size: 12px; color: rgba(0, 0, 0, 0.45); line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-thumb-link {
+    color: var(--link); font-weight: 500; cursor: pointer; flex-shrink: 0;
+  }
+  .detail-muted-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; padding: 9px 14px; border: none; background: transparent;
+    border-top: 0.5px solid var(--hairline);
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .detail-muted-toggle:active { background: var(--bg-subtle); }
 
   /* Compact Inline Spec & Warranty Selectors */
-  .spec-section { padding: 10px 14px 12px; border-top: 0.5px solid var(--hairline); }
-  .spec-row { display: flex; align-items: flex-start; gap: 10px; }
+  .spec-section { padding: 9px 14px 11px; border-top: 0.5px solid var(--hairline); }
+  .spec-row { display: flex; align-items: flex-start; gap: 9px; }
   .spec-row + .spec-row { margin-top: 8px; }
   .spec-row-label {
-    flex-shrink: 0; width: 32px; padding-top: 7px;
-    font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.3;
+    flex-shrink: 0; width: 30px; padding-top: 6px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); line-height: 1.3;
   }
   .spec-wrap { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
 
@@ -984,7 +1036,36 @@ function renderBrandLogo(brandObj, size = 'grid') {
   return `<div class="brand-logo-wrap"><span style="font-size:13px;font-weight:700;color:var(--weui-FG-0);">${esc(brandObj.name.slice(0,2))}</span></div>`;
 }
 
-/* Parse a model's SKUs into explicit dimensions: capacity + optional warranty (在保/无保) */
+/* Sort capacity / RAM+ROM specs cleanly ascending (通用 first, then standard RAM+ROM / ROM, special editions after) */
+function parseSpecSortKey(label) {
+  if (label === '通用') return [0, 0, 0, 0, ''];
+  const s = String(label || '').trim();
+  const rr = s.match(/^(\d+)\s*\+\s*(\d+(?:\.\d+)?)\s*(tb|t|gb|g)?(.*)$/i);
+  if (rr) {
+    const ram = parseInt(rr[1], 10);
+    const romUnit = (rr[3] || '').toLowerCase();
+    const romNum = parseFloat(rr[2]);
+    const romGb = (romUnit === 'tb' || romUnit === 't' || romNum <= 4) ? romNum * 1024 : romNum;
+    const suffix = (rr[4] || '').trim();
+    return [1, suffix ? 1 : 0, ram, romGb, suffix];
+  }
+  const ro = s.match(/^(\d+(?:\.\d+)?)\s*(tb|t|gb|g)(.*)$/i);
+  if (ro) {
+    const unit = (ro[2] || '').toLowerCase();
+    const num = parseFloat(ro[1]);
+    const romGb = (unit === 'tb' || unit === 't') ? num * 1024 : num;
+    const suffix = (ro[3] || '').trim();
+    return [1, suffix ? 1 : 0, 0, romGb, suffix];
+  }
+  return [2, 0, 0, 0, s];
+}
+function compareSpecLabels(a, b) {
+  const ka = parseSpecSortKey(a), kb = parseSpecSortKey(b);
+  for (let i = 0; i < 4; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+  return String(ka[4]).localeCompare(String(kb[4]), 'zh-CN');
+}
+
+/* Parse a model's SKUs into explicit dimensions: capacity + optional warranty (在保/无保), preserving generic eco SKU as '通用' */
 function parseModelDimensions(m) {
   const skus = m[7];
   if (!skus.length || (skus.length === 1 && !skus[0][0])) {
@@ -994,9 +1075,9 @@ function parseModelDimensions(m) {
   const warranties = [];
   const skuMap = new Map();
   for (const sku of skus) {
-    const raw = sku[0];
+    const raw = (sku[0] || '').trim();
     const parts = raw.split(' · ').map(x => x.trim()).filter(Boolean);
-    let cap = raw, war = '';
+    let cap = raw || '通用', war = '';
     if (parts.length === 2 && (parts[1] === '在保' || parts[1] === '无保')) {
       cap = parts[0];
       war = parts[1];
@@ -1008,8 +1089,39 @@ function parseModelDimensions(m) {
     if (war && !warranties.includes(war)) warranties.push(war);
     skuMap.set(`${cap}||${war}`, sku);
   }
+  caps.sort(compareSpecLabels);
   return { hasSpec: true, caps, warranties, skuMap };
 }
+
+/* Auto-group eco sibling models that encode RAM+ROM in model title (e.g. 小米12（8+128） / 小米12（8+256） / 小米12（12+256）) */
+const SIBLING_SPEC_MAP = (() => {
+  const groups = new Map();
+  for (const m of RAW.models) {
+    if (m[7].length > 1) continue;
+    const match = String(m[4]).match(/^(.+?)\s*[（(]\s*(\d+\s*\+\s*\d+(?:\s*(?:tb|t|gb|g))?)\s*[）)]\s*$/i);
+    if (!match) continue;
+    const baseName = match[1].trim();
+    const specRaw = match[2].replace(/\s+/g, '').replace(/gb$/i, 'G').replace(/tb$/i, 'TB').replace(/t$/i, 'TB').replace(/g$/i, '');
+    if (!baseName) continue;
+    const key = `${m[1]}||${m[2]}||${baseName.toLowerCase().replace(/\s+/g, '')}`;
+    if (!groups.has(key)) groups.set(key, { baseName, items: [] });
+    groups.get(key).items.push({ modelId: m[0], spec: specRaw });
+  }
+  const byId = Object.create(null);
+  for (const grp of groups.values()) {
+    const dedup = [];
+    const seen = new Set();
+    for (const it of grp.items) {
+      if (!seen.has(it.spec)) { seen.add(it.spec); dedup.push(it); }
+    }
+    if (dedup.length < 2) continue;
+    dedup.sort((a, b) => compareSpecLabels(a.spec, b.spec));
+    for (const it of grp.items) {
+      byId[it.modelId] = { baseName: grp.baseName, currentSpec: it.spec, siblings: dedup };
+    }
+  }
+  return byId;
+})();
 
 const SVG = {
   back: `<svg width="11" height="19" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>`,
@@ -1271,6 +1383,7 @@ const state = {
   // Detail explicit confirmation state (NEVER silently assumed!)
   detailModelId: RAW.hotModelIds[1] || RAW.models[0][0],
   specConfirmed: false,
+  showMutedConds: false,
   composing: false,
   selectedCap: '',
   selectedWarranty: '',
@@ -1845,12 +1958,13 @@ function navigate(page, opts = {}) {
   }
   if (opts.modelId !== undefined) {
     state.detailModelId = opts.modelId;
+    state.showMutedConds = false;
     const m = getModel(opts.modelId);
     const dims = parseModelDimensions(m);
     if (dims.hasSpec) {
       const prefCap = (opts.cap && dims.caps.includes(opts.cap))
         ? opts.cap
-        : (dims.caps.find(c => c.includes('256')) || dims.caps[0] || '');
+        : (dims.caps.includes('通用') ? '通用' : (dims.caps.find(c => c.includes('256')) || dims.caps[0] || ''));
       state.selectedCap = prefCap;
       if (dims.warranties.length) {
         if (opts.warranty && dims.skuMap.has(`${prefCap}||${opts.warranty}`)) {
@@ -3321,7 +3435,7 @@ function renderModelDetail() {
 
   if (dims.hasSpec) {
     if (dims.caps.length && !dims.caps.includes(state.selectedCap)) {
-      state.selectedCap = dims.caps.find(c => c.includes('256')) || dims.caps[0];
+      state.selectedCap = dims.caps.includes('通用') ? '通用' : (dims.caps.find(c => c.includes('256')) || dims.caps[0]);
     }
     if (dims.warranties.length && !dims.skuMap.has(`${state.selectedCap}||${state.selectedWarranty}`)) {
       state.selectedWarranty = dims.skuMap.has(`${state.selectedCap}||无保`)
@@ -3336,8 +3450,10 @@ function renderModelDetail() {
   const cells = activeSku ? activeSku[1] : [];
   const remark = RAW.remarks[m[6]] || '';
   const shortDate = RAW.snapshotDate.slice(5);
-  const metaParts = [hasBrandInName(m[4], b.name) ? '' : b.name, m[3], m[5].length ? Array.from(new Set(m[5])).slice(0, 2).join('/') : ''].filter(Boolean);
+  const metaParts = [hasBrandInName(m[4], b.name) ? '' : b.name, m[3], m[5].length ? Array.from(new Set(m[5].flatMap(s => stripInvisible(s).split('/')).map(s => s.trim()).filter(Boolean))).slice(0, 2).join('/') : ''].filter(Boolean);
   const bannerImgs = getModelBannerImages(m);
+  const siblingGrp = !dims.hasSpec ? SIBLING_SPEC_MAP[m[0]] : null;
+  const displayTitle = siblingGrp ? siblingGrp.baseName : m[4];
   const chipVariants = (RAW.modelChipMap && RAW.modelChipMap[String(m[0])]) || [];
   const isPhoneCat = m[1] === 0 || m[1] === 1;
   const showChipSection = chipVariants.length > 0 || isPhoneCat;
@@ -3355,47 +3471,133 @@ function renderModelDetail() {
   })();
   detailBannerIdx = 0;
 
+  // Partition condition rows: keep valid priced / paused / inquiry / expired rows visible; fold pure '暂无报价' rows by default
+  const primaryCells = [];
+  const mutedCells = [];
+  for (const row of cells) {
+    const [, baseVal, st] = row;
+    const isMutedOnly = !state.expired && (st === 1 || (st === 0 && baseVal == null));
+    if (isMutedOnly) mutedCells.push(row);
+    else primaryCells.push(row);
+  }
+  const visibleCells = primaryCells.length
+    ? (state.showMutedConds ? [...primaryCells, ...mutedCells] : primaryCells)
+    : mutedCells;
+
+  const renderConditionCell = ([condIdx, baseVal, st]) => {
+    const cname = RAW.condNames[condIdx];
+    const amt = (st === 0 && baseVal != null && !state.expired) ? calcBookPrice(baseVal, book) : null;
+    let ftHtml = '';
+    if (state.expired) {
+      ftHtml = `<span class="state-tag state-tag_expired">已过期</span>`;
+    } else if (st === 2) {
+      ftHtml = `<span class="state-tag state-tag_paused">暂停回收</span>`;
+    } else if (st === 3) {
+      ftHtml = `<span class="state-tag state-tag_inquiry">人工询价</span>`;
+    } else if (st === 1 || amt === null) {
+      ftHtml = `<span class="state-tag state-tag_muted">暂无报价</span>`;
+    } else {
+      ftHtml = `<span class="price-val">${fmtPriceHtml(amt)}</span>`;
+    }
+    return `
+      <a href="javascript:;" class="weui-cell detail-price-cell" onclick="openCustomerFocusCard(${m[0]}, ${condIdx}, false)">
+        <div class="weui-cell__bd" style="min-width:0;">
+          <p class="detail-cond-name">${esc(cname)}</p>
+        </div>
+        <div class="weui-cell__ft">${ftHtml}</div>
+      </a>
+    `;
+  };
+
+  // Multi-option spec pills (unified for internal multi-SKU & sibling eco models; caps > 8 fold gracefully into half-screen radio sheet)
+  const MAX_INLINE_SPECS = 8;
+  const specSectionHtml = (() => {
+    if (dims.hasSpec) {
+      const capLabel = m[1] === 2 ? '配置' : m[1] === 3 ? '版本' : '规格';
+      const hasCapOverflow = dims.caps.length > MAX_INLINE_SPECS;
+      let shownCaps = hasCapOverflow ? dims.caps.slice(0, MAX_INLINE_SPECS - 1) : dims.caps;
+      if (hasCapOverflow && state.selectedCap && !shownCaps.includes(state.selectedCap)) {
+        shownCaps = [state.selectedCap, ...shownCaps.slice(0, MAX_INLINE_SPECS - 2)];
+      }
+      return `
+        <div class="spec-section">
+          ${dims.caps.length ? `
+            <div class="spec-row">
+              <span class="spec-row-label">${capLabel}</span>
+              <div class="spec-wrap">
+                ${shownCaps.map(c => `<button type="button" class="chip spec-chip ${state.selectedCap === c ? 'is-selected' : ''}" aria-pressed="${state.selectedCap === c}" onclick="selectCap('${esc(c)}')">${esc(c)}</button>`).join('')}
+                ${hasCapOverflow ? `<button type="button" class="chip spec-chip spec-more-btn" onclick="openAllSpecsDialog('sku')">全部 ${dims.caps.length} 项 ▾</button>` : ''}
+              </div>
+            </div>
+          ` : ''}
+          ${dims.warranties.length ? `
+            <div class="spec-row">
+              <span class="spec-row-label">保修</span>
+              <div class="spec-wrap">
+                ${dims.warranties.map(w => {
+                  const avail = !dims.caps.length || dims.skuMap.has(`${state.selectedCap}||${w}`);
+                  return `<button type="button" class="chip spec-chip ${state.selectedWarranty === w ? 'is-selected' : ''} ${avail ? '' : 'is-disabled'}" ${avail ? '' : 'disabled'} aria-pressed="${state.selectedWarranty === w}" onclick="selectWarranty('${esc(w)}')">${esc(w)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+    if (siblingGrp) {
+      const sibs = siblingGrp.siblings;
+      const hasOverflow = sibs.length > MAX_INLINE_SPECS;
+      let shown = hasOverflow ? sibs.slice(0, MAX_INLINE_SPECS - 1) : sibs;
+      if (hasOverflow && !shown.some(s => s.modelId === m[0])) {
+        const cur = sibs.find(s => s.modelId === m[0]);
+        if (cur) shown = [cur, ...shown.slice(0, MAX_INLINE_SPECS - 2)];
+      }
+      return `
+        <div class="spec-section">
+          <div class="spec-row">
+            <span class="spec-row-label">规格</span>
+            <div class="spec-wrap">
+              ${shown.map(s => `<button type="button" class="chip spec-chip ${s.modelId === m[0] ? 'is-selected' : ''}" aria-pressed="${s.modelId === m[0]}" onclick="selectSiblingModel(${s.modelId})">${esc(s.spec)}</button>`).join('')}
+              ${hasOverflow ? `<button type="button" class="chip spec-chip spec-more-btn" onclick="openAllSpecsDialog('sibling')">全部 ${sibs.length} 项 ▾</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  })();
+
   return `
     <div class="detail-wrap">
       <div class="detail-main">
         ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 当前断网，请联网更新后再参考</div>` : ''}
         ${state.expired ? `<div class="offline-strip"><strong>报价已过期</strong> · 请等待最新报价更新后再参考</div>` : ''}
 
-        <!-- 1. Multi-Image Phone Banner + Model Header + Inline Chip Summary + Spec/Warranty Chips -->
+        <!-- 1. Compact Identity Card (Left Zoomable Thumb + Right Meta + Chip Quick Strip + Multi-Spec Hub) -->
         <div class="ui-card">
-          ${bannerImgs.length ? `
-            <div class="detail-banner" aria-label="机型参考图轮播">
-              <div class="banner-track" id="detailBannerTrack" onscroll="onBannerScroll(this)">
-                ${bannerImgs.map((img, i) => `
-                  <div class="banner-slide" onclick="openBannerPreview(${m[0]}, ${i})" title="点击放大查看">
-                    <img src="${img.src}" alt="${esc(m[4])} ${esc(img.label)}" />
-                  </div>
-                `).join('')}
+          <div class="detail-hero-row">
+            ${bannerImgs.length ? `
+              <div class="detail-thumb-box" role="button" tabindex="0" aria-label="查看机型多角度参考图" onclick="openBannerPreview(${m[0]}, 0)" title="点击放大查看多角度参考图">
+                <img src="${bannerImgs[0].src}" alt="${esc(displayTitle)} ${esc(bannerImgs[0].label)}" />
+                <span class="detail-thumb-badge">${bannerImgs.length > 1 ? `1 / ${bannerImgs.length}` : '放大'}</span>
               </div>
-              <span class="banner-angle-pill" id="bannerAnglePill">${esc(bannerImgs[0].label)}</span>
-              ${bannerImgs.length > 1 ? `
-                <div class="banner-dots" aria-hidden="true">
-                  ${bannerImgs.map((_, i) => `<span class="banner-dot ${i === 0 ? 'active' : ''}" id="bannerDot_${i}"></span>`).join('')}
+            ` : ''}
+            <div class="detail-hero-info">
+              <div class="detail-title-row">
+                ${renderBrandLogo(b, 'sm')}
+                <div class="detail-title-txt" onclick="copyText('${esc(m[4])}','已复制机型名')" title="点击复制机型名">
+                  <span class="detail-title-name">${esc(displayTitle)}</span>
+                  <span class="detail-copy-ico" aria-hidden="true">${SVG.copy}</span>
                 </div>
-                <span class="banner-count-pill" id="bannerCountPill">1 / ${bannerImgs.length}</span>
-                <button type="button" class="banner-arrow prev" aria-label="上一张" onclick="stepDetailBanner(-1)">‹</button>
-                <button type="button" class="banner-arrow next" aria-label="下一张" onclick="stepDetailBanner(1)">›</button>
-              ` : ''}
-            </div>
-          ` : ''}
-
-          <div class="detail-head">
-            <div class="detail-title-row">
-              ${renderBrandLogo(b, 'sm')}
-              <div class="detail-title-txt" onclick="copyText('${esc(m[4])}','已复制机型名')" title="点击复制机型名">
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${esc(m[4])}</span>
-                <span class="detail-copy-ico" aria-hidden="true">${SVG.copy}</span>
+                <span class="detail-cat-pill">${esc(getCatMeta(m[1]).short)}</span>
               </div>
-              <span class="detail-cat-pill">${esc(getCatMeta(m[1]).short)}</span>
-            </div>
-            <div class="detail-meta-row">
-              <span class="detail-meta-left">${esc(metaParts.join(' · ') || b.name)}</span>
-              <span class="detail-meta-time">${shortDate} 09:00 更新</span>
+              <div class="detail-meta-row">
+                <span class="detail-meta-left">${esc(metaParts.join(' · ') || b.name)}</span>
+              </div>
+              <div class="detail-meta-sub">
+                <span style="white-space:nowrap;">${shortDate} 09:00 更新</span>
+                ${bannerImgs.length ? `<span class="detail-thumb-link" onclick="openBannerPreview(${m[0]}, 0)">${bannerImgs.length > 1 ? `多图 ›` : '看大图 ›'}</span>` : ''}
+              </div>
             </div>
           </div>
 
@@ -3409,35 +3611,18 @@ function renderModelDetail() {
             </div>
           ` : ''}
 
-          ${dims.hasSpec ? `
-            <div class="spec-section">
-              ${dims.caps.length ? `
-                <div class="spec-row">
-                  <span class="spec-row-label">${m[1] === 2 ? '配置' : m[1] === 3 ? '版本' : '容量'}</span>
-                  <div class="spec-wrap">
-                    ${dims.caps.map(c => `<button type="button" class="chip ${state.selectedCap === c ? 'is-selected' : ''}" aria-pressed="${state.selectedCap === c}" onclick="selectCap('${esc(c)}')">${esc(c)}</button>`).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              ${dims.warranties.length ? `
-                <div class="spec-row">
-                  <span class="spec-row-label">保修</span>
-                  <div class="spec-wrap">
-                    ${dims.warranties.map(w => `<button type="button" class="chip ${state.selectedWarranty === w ? 'is-selected' : ''}" aria-pressed="${state.selectedWarranty === w}" onclick="selectWarranty('${esc(w)}')">${esc(w)}</button>`).join('')}
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
+          ${specSectionHtml}
         </div>
 
-        <!-- 2. Inset Single-Line Price Table Card -->
+        <!-- 2. Prominent Warning Remark (Placed BEFORE prices so field buyers never miss board/cover deductions) -->
+        ${remark ? `<div class="detail-remark-box"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
+
+        <!-- 3. Inset Single-Line Price Table Card (Valid tiers first; empty '暂无报价' folded cleanly) -->
         <div class="ui-card">
           <div class="detail-quote-hd">
-            <div>
+            <div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               <span class="detail-quote-title">成色报价</span>
-              <span class="detail-quote-hint">点选单档展示</span>
+              <span class="detail-quote-hint">点档展示</span>
             </div>
             <div class="detail-quote-links">
               <a href="javascript:;" onclick="openConditionGuide(${m[0]})">判级说明</a>
@@ -3447,38 +3632,24 @@ function renderModelDetail() {
           </div>
 
           <div class="weui-cells">
-            ${cells.length ? cells.map(([condIdx, baseVal, st]) => {
-              const cname = RAW.condNames[condIdx];
-              const amt = (st === 0 && baseVal != null && !state.expired) ? calcBookPrice(baseVal, book) : null;
-              let ftHtml = '';
-              if (state.expired) {
-                ftHtml = `<span class="state-tag state-tag_expired">已过期</span>`;
-              } else if (st === 2) {
-                ftHtml = `<span class="state-tag state-tag_paused">暂停回收</span>`;
-              } else if (st === 3) {
-                ftHtml = `<span class="state-tag state-tag_inquiry">人工询价</span>`;
-              } else if (st === 1 || amt === null) {
-                ftHtml = `<span class="state-tag state-tag_muted">暂无报价</span>`;
-              } else {
-                ftHtml = `<span class="price-val">${fmtPriceHtml(amt)}</span>`;
-              }
-              return `
-                <a href="javascript:;" class="weui-cell detail-price-cell" onclick="openCustomerFocusCard(${m[0]}, ${condIdx}, false)">
-                  <div class="weui-cell__bd" style="min-width:0;">
-                    <p class="detail-cond-name">${esc(cname)}</p>
-                  </div>
-                  <div class="weui-cell__ft">${ftHtml}</div>
-                </a>
-              `;
-            }).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
+            ${visibleCells.length ? visibleCells.map(renderConditionCell).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
           </div>
+          ${primaryCells.length > 0 && mutedCells.length > 0 ? `
+            <button type="button" class="detail-muted-toggle" onclick="toggleMutedConds()">
+              ${state.showMutedConds ? '收起暂无报价 ⌃' : `展开其余 ${mutedCells.length} 项暂无报价 ⌄`}
+            </button>
+          ` : ''}
         </div>
 
+        <!-- 4. Processor & Chip Info Card (Tap any chip pill to view reference tear-down price in dialog; no raw chip prices exposed next to whole-phone quotes) -->
         ${showChipSection ? `
           <div class="ui-card detail-chip-card" id="detailChipCard">
             <div class="detail-chip-hd">
-              <span class="detail-quote-title">处理器与芯片信息</span>
-              <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型图解 ›</a>
+              <div>
+                <span class="detail-quote-title">处理器与芯片信息</span>
+                ${chipVariants.length ? `<span class="detail-quote-hint">点芯片看参考价</span>` : ''}
+              </div>
+              <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;flex-shrink:0;" onclick="openBoardChipGuide()">板型图解 ›</a>
             </div>
             ${chipVariants.length ? chipVariants.map(([vno, cids, vnote]) => {
               const vChips = cids.map(getChip).filter(Boolean);
@@ -3491,10 +3662,7 @@ function renderModelDetail() {
                   ${cpus.length ? `
                     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
                       <span style="font-size:12px;color:var(--ink-2);font-weight:500;">CPU</span>
-                      ${cpus.map(c => {
-                        const cAmt = (!state.expired && book && c[7] != null) ? calcBookPrice(c[7], book) : null;
-                        return `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])} · ${esc(c[2])}${cAmt != null ? `<span class="chip-tag-price">¥${cAmt}</span>` : ''}</button>`;
-                      }).join('')}
+                      ${cpus.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])} · ${esc(c[2])}</button>`).join('')}
                     </div>
                   ` : ''}
                   <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -3504,10 +3672,7 @@ function renderModelDetail() {
                   </div>
                   ${mems.length ? `
                     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                      ${mems.map(c => {
-                        const mAmt = (!state.expired && book && c[7] != null) ? calcBookPrice(c[7], book) : null;
-                        return `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})${mAmt != null ? `<span class="chip-tag-price">¥${mAmt}</span>` : ''}</button>`;
-                      }).join('')}
+                      ${mems.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})</button>`).join('')}
                     </div>
                   ` : ''}
                   ${vnote ? `<div style="font-size:12px;color:var(--ink-2);margin-top:5px;">${esc(vnote)}</div>` : ''}
@@ -3526,9 +3691,7 @@ function renderModelDetail() {
           </div>
         ` : ''}
 
-        ${remark ? `<div class="detail-remark-box"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
-
-        <!-- 3. Compact Disclaimer & Utility Links -->
+        <!-- 5. Compact Disclaimer & Utility Links -->
         <div class="detail-footer-compact">
           <div class="detail-footer-links">
             <a href="javascript:;" onclick="openDialog('转发机型','转发卡片仅携带机型与推荐码，不带价格信息，好友打开后按其自身权限查价。',[{label:'知道了',primary:true}])">转发机型</a>
@@ -3547,6 +3710,57 @@ function renderModelDetail() {
   `;
 }
 
+function renderDetailKeepScroll() {
+  const pb = document.getElementById('pageBody');
+  const prevTop = pb ? pb.scrollTop : 0;
+  render();
+  const nextPb = document.getElementById('pageBody');
+  if (nextPb) nextPb.scrollTop = prevTop;
+}
+function toggleMutedConds() {
+  state.showMutedConds = !state.showMutedConds;
+  renderDetailKeepScroll();
+}
+function selectSiblingModel(targetModelId) {
+  if (!targetModelId || targetModelId === state.detailModelId) return;
+  state.detailModelId = targetModelId;
+  state.selectedCap = '';
+  state.selectedWarranty = '';
+  state.showMutedConds = false;
+  if (state.recent[0] && SIBLING_SPEC_MAP[state.recent[0].modelId] && SIBLING_SPEC_MAP[targetModelId]) {
+    state.recent[0].modelId = targetModelId;
+    state.recent[0].cap = '';
+    state.recent[0].warranty = '';
+  }
+  renderDetailKeepScroll();
+}
+function openAllSpecsDialog(mode) {
+  const m = getModel(state.detailModelId);
+  if (mode === 'sibling') {
+    const grp = SIBLING_SPEC_MAP[m[0]];
+    if (!grp) return;
+    const html = `<div class="weui-cells weui-cells_radio" style="margin-top:0;">
+      ${grp.siblings.map(s => `
+        <label class="weui-cell weui-check__label compact-cell">
+          <div class="weui-cell__bd"><span style="font-size:15px;font-weight:${s.modelId === m[0] ? '600' : '400'};color:${s.modelId === m[0] ? 'var(--brand)' : 'var(--ink-1)'};">${esc(s.spec)}</span></div>
+          <div class="weui-cell__ft"><input type="radio" class="weui-check" name="allspecs" ${s.modelId === m[0] ? 'checked' : ''} onchange="closeHalfDialog();selectSiblingModel(${s.modelId})" /><span class="weui-icon-checked"></span></div>
+        </label>
+      `).join('')}
+    </div>`;
+    openHalfDialog(`${grp.baseName} · 选择规格`, html);
+    return;
+  }
+  const dims = parseModelDimensions(m);
+  const html = `<div class="weui-cells weui-cells_radio" style="margin-top:0;">
+    ${dims.caps.map(c => `
+      <label class="weui-cell weui-check__label compact-cell">
+        <div class="weui-cell__bd"><span style="font-size:15px;font-weight:${state.selectedCap === c ? '600' : '400'};color:${state.selectedCap === c ? 'var(--brand)' : 'var(--ink-1)'};">${esc(c)}</span></div>
+        <div class="weui-cell__ft"><input type="radio" class="weui-check" name="allspecs" ${state.selectedCap === c ? 'checked' : ''} onchange="closeHalfDialog();selectCap('${esc(c)}')" /><span class="weui-icon-checked"></span></div>
+      </label>
+    `).join('')}
+  </div>`;
+  openHalfDialog(`${m[4]} · 选择规格`, html);
+}
 function scrollToDetailChipCard() {
   const el = document.getElementById('detailChipCard');
   if (!el) return;
@@ -3558,7 +3772,7 @@ function confirmSelectedSpec() {
   const dims = parseModelDimensions(getModel(state.detailModelId));
   state.specConfirmed = !dims.hasSpec || dims.skuMap.has(`${state.selectedCap}||${state.selectedWarranty}`);
   state.preMatchedNotice = '';
-  render();
+  renderDetailKeepScroll();
 }
 
 function selectCap(c) {
@@ -3576,7 +3790,7 @@ function selectCap(c) {
     state.recent[0].cap = state.selectedCap;
     state.recent[0].warranty = state.selectedWarranty;
   }
-  render();
+  renderDetailKeepScroll();
 }
 function selectWarranty(w) {
   const m = getModel(state.detailModelId);
@@ -3591,7 +3805,7 @@ function selectWarranty(w) {
     state.recent[0].cap = state.selectedCap;
     state.recent[0].warranty = state.selectedWarranty;
   }
-  render();
+  renderDetailKeepScroll();
 }
 
 /* Page 5: Recent Queries */
