@@ -3530,10 +3530,7 @@ function renderModelDetail() {
               <span class="detail-chip-key" style="padding-top:0;">芯片</span>
               <span style="font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tip)}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-              <a href="javascript:;" class="detail-chip-inline-link" onclick="navigate('quotes', { cat: 5 })">查芯片库</a>
-              <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
-            </div>
+            <a href="javascript:;" class="detail-chip-inline-link" onclick="navigate('quotes', { cat: 5 })">查芯片库 ›</a>
           </div>
         </div>
       `;
@@ -3541,7 +3538,7 @@ function renderModelDetail() {
     if (chipVariants.length === 1) {
       const vChips = chipVariants[0][1].map(getChip).filter(Boolean);
       const board = deriveBoardTypeFromChips(vChips);
-      const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(board.name)}</span><a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>`;
+      const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(board.name)}</span>`;
       return `<div class="detail-chip-inline" id="detailChipSection">${renderChipRowsForVariant(vChips, rightHtml)}</div>`;
     }
     // Multi-batch variant phone (e.g. Pro7 / 畅享9 plus: shared CPU + cleanly separated batches)
@@ -3552,7 +3549,6 @@ function renderModelDetail() {
           <div class="detail-chip-row">
             <span class="detail-chip-key">CPU</span>
             <div class="detail-chip-val">${v0Cpus.map(c => renderChipPillWithBalls(c, true)).join('')}</div>
-            <div class="detail-chip-right"><a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a></div>
           </div>
         ` : ''}
         ${chipVariants.map(([vno, cids]) => {
