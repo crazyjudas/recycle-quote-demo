@@ -1237,8 +1237,8 @@ const state = {
   quotesSeries: '',
   inBrandFilter: '',
   quotesPageSize: 35,
-  // Chip & Motherboard Catalog (V0.6 chip + chip_price + scrapBoards)
-  chipTab: 'single', // 'single' (顶配单颗) | 'combo' (盖子组装) | 'scrap' (称斤废板)
+  // Chip & Motherboard Catalog (V0.6 chip + chip_price)
+  chipTab: 'single', // 'single' (顶配单颗) | 'combo' (盖子组装)
   chipVendor: '全部',
   chipCapFilter: '',
   chipFilter: '',
@@ -1373,7 +1373,7 @@ function openChipFocusCard(chipId) {
       <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · 更新于 ${RAW.snapshotDate} 09:00</div>
     </div>
     <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
-      ${esc(c[8] || '要求芯片原拆无破损、无爆角、无缺失；二修动过芯片扣一半，假芯片按无芯片称斤。')}
+      ${esc(c[8] || '要求芯片原拆无破损、无爆角、无缺失；二修动过芯片扣一半，假芯片或损坏芯片按人工核价。')}
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;">
       <button type="button" class="ui-btn ui-btn-secondary" style="flex:1;" onclick="copyText('${esc(c[2])}','芯片丝印已复制')">复制丝印</button>
@@ -1456,7 +1456,7 @@ function openBoardChipGuide() {
         <strong style="color:var(--ink-1);">字库 / 暂存 / 496 球：</strong>字库 = 闪存(ROM)，暂存 = 运存(RAM)；「多少球」指芯片底部焊锡球数，<strong>496 球</strong>多为骁龙旗舰高价 LPDDR5 运存。
       </div>
       <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
-        <strong style="color:var(--ink-1);">收板防亏红线：</strong>热风枪吹修过的<strong>二修芯片扣一半</strong>；主板压弯、芯片爆角或缺失按<strong>称斤废板</strong>算；看丝印首字母速认厂：<code>JZ/JW</code>=美光、<code>KM/KL</code>=三星、<code>H9</code>=海力士。
+        <strong style="color:var(--ink-1);">收板防亏红线：</strong>热风枪吹修过的<strong>二修芯片扣一半</strong>；主板压弯、芯片爆角或缺失不按好片收；看丝印首字母速认厂：<code>JZ/JW</code>=美光、<code>KM/KL</code>=三星、<code>H9</code>=海力士。
       </div>
       <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
         <strong style="color:var(--ink-1);">主板小标（如 AN50HY / AL00D）：</strong>华为/荣耀主板屏蔽罩上的原厂小贴纸，不开机时直接凭小标认 4G/5G 与内存容量，支持在搜索框直接输入查询。
@@ -2175,7 +2175,7 @@ function renderIndex() {
         </div>
         <div>
           <div class="home-digital-name">主板芯片</div>
-          <div class="home-digital-sub">顶配单颗 / 盖子组装 / 废板</div>
+          <div class="home-digital-sub">顶配单颗 / 盖子组装</div>
         </div>
       </a>
     </div>
@@ -2228,13 +2228,11 @@ function renderChipCatalogBody() {
   const topChips = chips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
   const popRams = chips.filter(c => c[3] === 'lpddr_pop');
   const discRoms = chips.filter(c => c[3] === 'ufs' || c[3] === 'emmc');
-  const scrapList = RAW.scrapBoards || [];
 
   const subTabsHtml = `
     <div class="chip-subtabs">
       <button type="button" class="chip-subtab ${state.chipTab === 'single' ? 'active' : ''}" onclick="state.chipTab='single';render()">顶配单颗 (${topChips.length})</button>
       <button type="button" class="chip-subtab ${state.chipTab === 'combo' ? 'active' : ''}" onclick="state.chipTab='combo';render()">盖子组装</button>
-      <button type="button" class="chip-subtab ${state.chipTab === 'scrap' ? 'active' : ''}" onclick="state.chipTab='scrap';render()">称斤废板</button>
     </div>
   `;
 
@@ -2299,55 +2297,6 @@ function renderChipCatalogBody() {
             }).join('')}
           </div>
         </div>
-      </div>
-    `;
-  }
-
-  if (state.chipTab === 'scrap') {
-    const byWeight = scrapList.filter(x => x.unit === '斤');
-    const byPiece = scrapList.filter(x => x.unit !== '斤');
-    return `
-      ${subTabsHtml}
-      <div style="flex:1;overflow-y:auto;background:var(--bg-canvas);padding-bottom:20px;">
-        <div class="ui-card">
-          <div class="ui-card-hd">
-            <span class="ui-card-title">称斤废板（按斤结算，不区分封装）</span>
-            <a href="javascript:;" class="ui-card-action" onclick="openBoardChipGuide()">说明</a>
-          </div>
-          <div class="weui-cells">
-            ${byWeight.map(item => {
-              const amt = (book && !state.expired) ? calcBookPrice(item.price, book) : null;
-              return `
-                <div class="weui-cell compact-cell">
-                  <div class="weui-cell__bd" style="min-width:0;">
-                    <p class="model-name-txt">${esc(item.name)}</p>
-                    <p class="model-meta-txt">${esc(item.desc)}</p>
-                  </div>
-                  <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span><span class="list-max-label">/${esc(item.unit)}</span></span>` : `<span class="state-tag state-tag_expired">已过期</span>`}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-        ${byPiece.length ? `
-          <div class="ui-card">
-            <div class="ui-card-hd"><span class="ui-card-title">低配老旧单板（按块统价）</span></div>
-            <div class="weui-cells">
-              ${byPiece.map(item => {
-                const amt = (book && !state.expired) ? calcBookPrice(item.price, book) : null;
-                return `
-                  <div class="weui-cell compact-cell">
-                    <div class="weui-cell__bd" style="min-width:0;">
-                      <p class="model-name-txt">${esc(item.name)}</p>
-                      <p class="model-meta-txt">${esc(item.desc)}</p>
-                    </div>
-                    <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span><span class="list-max-label">/${esc(item.unit)}</span></span>` : '—'}</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
       </div>
     `;
   }
@@ -2447,7 +2396,7 @@ function renderQuotes() {
         ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 断网模式</div>` : ''}
         ${quotesTabsHtml}
         <div class="quotes-meta-strip">
-          <span>收录 ${(RAW.chips || []).length} 颗芯片 · ${(RAW.scrapBoards || []).length} 档废板</span>
+          <span>共收录 ${(RAW.chips || []).length} 颗主板芯片</span>
           <a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型图解</a>
         </div>
         ${renderChipCatalogBody()}
