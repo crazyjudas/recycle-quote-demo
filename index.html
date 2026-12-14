@@ -407,41 +407,50 @@
     cursor: pointer; border: none; font-family: inherit;
   }
   .chip-tag-link:active { opacity: 0.7; }
-  /* Inline Compact Chip Section (Placed right below Specs, above Remark & Prices) */
+  /* Inline Structured Chip Section (CPU / 运存 / 闪存 / 合封 — each chip carries its own ball count) */
   .detail-chip-inline {
     padding: 9px 14px 11px; border-top: 0.5px solid var(--hairline);
     background: #FAFDFB;
   }
-  .detail-chip-inline-hd {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  .detail-chip-row {
+    display: flex; align-items: flex-start; gap: 9px;
   }
-  .detail-chip-inline-left {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0;
+  .detail-chip-row + .detail-chip-row { margin-top: 6px; }
+  .detail-chip-key {
+    flex-shrink: 0; width: 34px; padding-top: 3px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); line-height: 1.3;
   }
-  .detail-chip-inline-label {
-    font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-right: 3px; flex-shrink: 0;
+  .detail-chip-val {
+    flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
   }
-  .detail-chip-inline-pills {
-    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; padding-left: 34px;
-  }
-  .detail-chip-inline-row {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 5px; padding-left: 34px;
+  .detail-chip-right {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 2px;
   }
   .detail-chip-inline-link {
     font-size: 12px; color: var(--link); text-decoration: none; font-weight: 500; flex-shrink: 0; white-space: nowrap;
   }
   .detail-chip-pill {
-    display: inline-flex; align-items: center; gap: 3px;
+    display: inline-flex; align-items: center; gap: 4px;
     padding: 2px 7px; border-radius: 5px; border: none;
     background: rgba(87, 107, 149, 0.09); color: var(--link);
     font-size: 12px; font-weight: 600; line-height: 1.35;
-    cursor: pointer; font-family: inherit;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
     transition: opacity 0.12s ease;
   }
   .detail-chip-pill:active { opacity: 0.65; }
   .detail-chip-pill-cpu {
     background: var(--bg-subtle); color: var(--ink-1); font-weight: 600;
   }
+  .detail-chip-balls {
+    display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 5px;
+    background: #EEF1F4; color: var(--ink-2); white-space: nowrap; flex-shrink: 0;
+    font-size: 11.5px; font-weight: 600; line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-chip-batch {
+    margin-top: 7px; padding-top: 7px; border-top: 0.5px dashed var(--hairline);
+  }
+  .detail-chip-batch-hd { margin-bottom: 5px; }
   .detail-chip-empty-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -664,14 +673,18 @@
     display: flex; align-items: center; gap: 12px;
     padding: 12px 14px;
   }
+  .detail-thumb-col {
+    display: flex; flex-direction: column; align-items: center;
+    flex-shrink: 0; cursor: pointer;
+  }
   .detail-thumb-box {
     position: relative; width: 76px; height: 76px; flex-shrink: 0;
-    border-radius: 12px; overflow: hidden; cursor: pointer;
+    border-radius: 12px; overflow: hidden;
     background: #F0F1F4; border: 0.5px solid var(--hairline);
     display: flex; align-items: center; justify-content: center;
     transition: transform 0.14s ease, opacity 0.14s ease;
   }
-  .detail-thumb-box:active { transform: scale(0.96); opacity: 0.88; }
+  .detail-thumb-col:active .detail-thumb-box { transform: scale(0.96); opacity: 0.88; }
   .detail-thumb-box img {
     width: 100%; height: 100%; object-fit: cover; display: block;
   }
@@ -681,6 +694,10 @@
     background: rgba(17, 24, 39, 0.72); color: #FFFFFF;
     font-size: 10.5px; font-weight: 600; line-height: 1.35;
     font-variant-numeric: tabular-nums;
+  }
+  .detail-thumb-caption {
+    margin-top: 4px; font-size: 11.5px; font-weight: 500;
+    color: var(--link); line-height: 1.2;
   }
   .detail-hero-info { flex: 1; min-width: 0; }
   .detail-title-row { display: flex; align-items: center; gap: 6px; }
@@ -726,7 +743,7 @@
   .spec-row { display: flex; align-items: flex-start; gap: 9px; }
   .spec-row + .spec-row { margin-top: 8px; }
   .spec-row-label {
-    flex-shrink: 0; width: 30px; padding-top: 6px;
+    flex-shrink: 0; width: 34px; padding-top: 6px;
     font-size: 12.5px; font-weight: 500; color: var(--ink-2); line-height: 1.3;
   }
   .spec-wrap { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
@@ -3470,6 +3487,36 @@ function renderModelDetail() {
     if (c[6] != null) return c[6] >= 1024 ? '1TB' : `${c[6]}G`;
     return '';
   };
+  const renderChipPillWithBalls = (c, isCpu = false) => {
+    const sc = isCpu ? '' : formatCompactChipCap(c);
+    const label = isCpu
+      ? (c[9] ? `${c[9]} · ${c[2]}` : c[2])
+      : `${c[2]}${sc ? ` · ${sc}` : ''}`;
+    return `
+      <span style="display:inline-flex;align-items:center;gap:4px;max-width:100%;">
+        <button type="button" class="detail-chip-pill ${isCpu ? 'detail-chip-pill-cpu' : ''}" onclick="openChipFocusCard(${c[0]})">${esc(label)}</button>
+        ${c[4] ? `<span class="detail-chip-balls">${c[4]}球</span>` : ''}
+      </span>
+    `;
+  };
+  const renderChipRowsForVariant = (vChips, rightHtml = '') => {
+    const cpus = vChips.filter(c => c[3] === 'cpu');
+    const rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
+    const roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
+    const combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+    const rows = [];
+    if (cpus.length) rows.push({ key: 'CPU', chips: cpus, isCpu: true });
+    if (rams.length) rows.push({ key: '运存', chips: rams, isCpu: false });
+    if (roms.length) rows.push({ key: '闪存', chips: roms, isCpu: false });
+    if (combos.length) rows.push({ key: '合封', chips: combos, isCpu: false });
+    return rows.map((r, idx) => `
+      <div class="detail-chip-row">
+        <span class="detail-chip-key">${r.key}</span>
+        <div class="detail-chip-val">${r.chips.map(c => renderChipPillWithBalls(c, r.isCpu)).join('')}</div>
+        ${idx === 0 && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
+      </div>
+    `).join('');
+  };
   const compactChipHtml = (() => {
     if (!showChipSection) return '';
     if (!chipVariants.length) {
@@ -3479,8 +3526,8 @@ function renderModelDetail() {
       return `
         <div class="detail-chip-inline" id="detailChipSection">
           <div class="detail-chip-empty-row">
-            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-              <span class="detail-chip-inline-label">芯片</span>
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <span class="detail-chip-key" style="padding-top:0;">芯片</span>
               <span style="font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tip)}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -3492,57 +3539,29 @@ function renderModelDetail() {
       `;
     }
     if (chipVariants.length === 1) {
-      const [, cids] = chipVariants[0];
-      const vChips = cids.map(getChip).filter(Boolean);
-      const cpus = vChips.filter(c => c[3] === 'cpu');
-      const mems = vChips.filter(c => c[3] !== 'cpu');
+      const vChips = chipVariants[0][1].map(getChip).filter(Boolean);
       const board = deriveBoardTypeFromChips(vChips);
-      const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(x => `${x}球`).join('+');
-      return `
-        <div class="detail-chip-inline" id="detailChipSection">
-          <div class="detail-chip-inline-hd">
-            <div class="detail-chip-inline-left">
-              <span class="detail-chip-inline-label">芯片</span>
-              <span class="chip-tag chip-tag-brand">${esc(board.name)}</span>
-              ${balls ? `<span class="chip-tag">${esc(balls)}</span>` : ''}
-              ${cpus.map(c => `<button type="button" class="detail-chip-pill detail-chip-pill-cpu" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])}</button>`).join('')}
-            </div>
-            <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
-          </div>
-          ${mems.length ? `
-            <div class="detail-chip-inline-pills">
-              ${mems.map(c => {
-                const sc = formatCompactChipCap(c);
-                return `<button type="button" class="detail-chip-pill" onclick="openChipFocusCard(${c[0]})">${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</button>`;
-              }).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
+      const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(board.name)}</span><a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>`;
+      return `<div class="detail-chip-inline" id="detailChipSection">${renderChipRowsForVariant(vChips, rightHtml)}</div>`;
     }
-    // Multi-batch variant phone (e.g. Pro7 / 畅享9 plus: both 顶配板 & 盖子板 batches)
+    // Multi-batch variant phone (e.g. Pro7 / 畅享9 plus: shared CPU + cleanly separated batches)
     const v0Cpus = chipVariants[0][1].map(getChip).filter(c => c && c[3] === 'cpu');
     return `
       <div class="detail-chip-inline" id="detailChipSection">
-        <div class="detail-chip-inline-hd">
-          <div class="detail-chip-inline-left">
-            <span class="detail-chip-inline-label">芯片</span>
-            ${v0Cpus.map(c => `<button type="button" class="detail-chip-pill detail-chip-pill-cpu" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])}</button>`).join('')}
+        ${v0Cpus.length ? `
+          <div class="detail-chip-row">
+            <span class="detail-chip-key">CPU</span>
+            <div class="detail-chip-val">${v0Cpus.map(c => renderChipPillWithBalls(c, true)).join('')}</div>
+            <div class="detail-chip-right"><a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a></div>
           </div>
-          <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
-        </div>
+        ` : ''}
         ${chipVariants.map(([vno, cids]) => {
-          const vChips = cids.map(getChip).filter(Boolean);
-          const mems = vChips.filter(c => c[3] !== 'cpu');
+          const vChips = cids.map(getChip).filter(c => c && c[3] !== 'cpu');
           const board = deriveBoardTypeFromChips(vChips);
-          const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(x => `${x}球`).join('+');
           return `
-            <div class="detail-chip-inline-row">
-              <span class="chip-tag chip-tag-brand">${esc(board.name)}${balls ? ` ${esc(balls)}` : ''}</span>
-              ${mems.map(c => {
-                const sc = formatCompactChipCap(c);
-                return `<button type="button" class="detail-chip-pill" onclick="openChipFocusCard(${c[0]})">${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</button>`;
-              }).join('')}
+            <div class="detail-chip-batch">
+              <div class="detail-chip-batch-hd"><span class="chip-tag chip-tag-brand">方案${vno} · ${esc(board.name)}</span></div>
+              ${renderChipRowsForVariant(vChips)}
             </div>
           `;
         }).join('')}
@@ -3644,9 +3663,12 @@ function renderModelDetail() {
         <div class="ui-card">
           <div class="detail-hero-row">
             ${bannerImgs.length ? `
-              <div class="detail-thumb-box" role="button" tabindex="0" aria-label="查看机型多角度参考图" onclick="openBannerPreview(${m[0]}, 0)" title="点击放大查看多角度参考图">
-                <img src="${bannerImgs[0].src}" alt="${esc(displayTitle)} ${esc(bannerImgs[0].label)}" />
-                <span class="detail-thumb-badge">${bannerImgs.length > 1 ? `1 / ${bannerImgs.length}` : '放大'}</span>
+              <div class="detail-thumb-col" role="button" tabindex="0" aria-label="点击放大查看参考图" onclick="openBannerPreview(${m[0]}, 0)" title="点击放大查看多角度参考图">
+                <div class="detail-thumb-box">
+                  <img src="${bannerImgs[0].src}" alt="${esc(displayTitle)} ${esc(bannerImgs[0].label)}" />
+                  ${bannerImgs.length > 1 ? `<span class="detail-thumb-badge">1 / ${bannerImgs.length}</span>` : ''}
+                </div>
+                <span class="detail-thumb-caption">点击放大</span>
               </div>
             ` : ''}
             <div class="detail-hero-info">
@@ -3656,14 +3678,9 @@ function renderModelDetail() {
                   <span class="detail-title-name">${esc(displayTitle)}</span>
                   <span class="detail-copy-ico" aria-hidden="true">${SVG.copy}</span>
                 </div>
-                <span class="detail-cat-pill">${esc(getCatMeta(m[1]).short)}</span>
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-left">${esc(metaParts.join(' · ') || b.name)}</span>
-              </div>
-              <div class="detail-meta-sub">
-                <span style="white-space:nowrap;">${shortDate} 09:00 更新</span>
-                ${bannerImgs.length ? `<span class="detail-thumb-link" onclick="openBannerPreview(${m[0]}, 0)">${bannerImgs.length > 1 ? `多图 ›` : '看大图 ›'}</span>` : ''}
               </div>
             </div>
           </div>
