@@ -346,14 +346,14 @@
   .home-cat-name { font-size: 15px; font-weight: 600; color: var(--ink-1); line-height: 1.3; }
   .home-cat-desc { font-size: 12px; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
 
-  /* Compact 3-Col Digital Categories Row (Unified Left-Aligned Bento Style with Phone Row) */
+  /* Compact 2x2 Digital & Chip Categories Grid (Unified Left-Aligned Bento Axis with Phone Row) */
   .home-digital-row {
     margin: 10px 12px 0;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
   }
   .home-digital-tile {
     background: var(--bg-surface); border-radius: var(--r-card);
-    padding: 11px 11px 12px; text-decoration: none;
+    padding: 11px 13px 12px; text-decoration: none;
     display: flex; flex-direction: column; align-items: stretch; gap: 7px; min-width: 0;
     border: 1px solid transparent; transition: background-color 0.12s ease, border-color 0.12s ease;
   }
@@ -364,11 +364,59 @@
     color: var(--ink-1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .home-digital-tile.is-active .home-digital-ico { background: var(--brand-tint); color: var(--brand); }
-  .home-digital-name { font-size: 14px; font-weight: 600; color: var(--ink-1); line-height: 1.3; }
+  .home-digital-name { font-size: 14.5px; font-weight: 600; color: var(--ink-1); line-height: 1.3; }
   .home-digital-sub {
     font-size: 12px; color: var(--ink-2); line-height: 1.3; margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+
+  /* Chip Catalog, Cover-Board Assembly & Detail Chip Info Card */
+  .chip-subtabs {
+    display: flex; gap: 6px; padding: 8px 12px; background: var(--bg-surface);
+    border-bottom: 0.5px solid var(--hairline); flex-shrink: 0;
+  }
+  .chip-subtab {
+    flex: 1; height: 32px; border-radius: 8px; border: none;
+    background: var(--bg-subtle); color: var(--ink-2);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .chip-subtab.active {
+    background: var(--brand-tint); color: var(--brand); font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--brand-border);
+  }
+  .chip-tag {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px;
+    font-size: 12px; font-weight: 500; background: var(--bg-subtle); color: var(--ink-2);
+    line-height: 1.3;
+  }
+  .chip-tag-brand { background: var(--brand-tint); color: #058C45; font-weight: 600; }
+  .chip-tag-link {
+    background: rgba(87, 107, 149, 0.1); color: var(--link); font-weight: 600;
+    cursor: pointer; border: none; font-family: inherit;
+  }
+  .chip-tag-link:active { opacity: 0.7; }
+  .detail-chip-card { padding: 11px 14px 12px; }
+  .detail-chip-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .detail-chip-variant {
+    padding: 8px 10px; border-radius: 8px; background: var(--bg-canvas);
+  }
+  .detail-chip-variant + .detail-chip-variant { margin-top: 7px; }
+  .chip-combo-total {
+    margin: 10px 12px 0; padding: 14px; border-radius: var(--r-card);
+    background: var(--bg-surface); border: 1px solid var(--brand-border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .board-svg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .board-svg-item {
+    background: var(--bg-canvas); border-radius: 10px; padding: 10px 6px;
+    text-align: center; border: 0.5px solid var(--hairline);
+  }
+  .board-svg-name { font-size: 13px; font-weight: 600; color: var(--ink-1); margin-top: 6px; }
+  .board-svg-desc { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
 
   /* Segmented inline switcher (Home Brand Header) */
   .seg-pill {
@@ -895,6 +943,8 @@
 const RAW = window.PROTOTYPE_DATA;
 const MODELS_BY_ID = new Map();
 RAW.models.forEach(m => MODELS_BY_ID.set(m[0], m));
+const CHIPS_BY_ID = new Map();
+(RAW.chips || []).forEach(c => CHIPS_BY_ID.set(c[0], c));
 
 function getBrandObj(bIdx) { return RAW.brands[bIdx] || { name: '其他', logo: '' }; }
 function getBrandIdxByName(name) { return RAW.brands.findIndex(b => b.name === name); }
@@ -950,6 +1000,7 @@ const SVG = {
   laptop: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>`,
   camera: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.3-2h5.4l1.3 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="13" r="3.2"/></svg>`,
   tablet: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2.2"/><path d="M10.5 17.5h3"/></svg>`,
+  chip: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="10" y="10" width="4" height="4" rx="0.6"/><path d="M9 2.5v4M15 2.5v4M9 17.5v4M15 17.5v4M2.5 9h4M2.5 15h4M17.5 9h4M17.5 15h4"/></svg>`,
   tabHome: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z"/><path d="M9.5 20.5V14h5v6.5"/></svg>`,
   tabQuotes: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5"/></svg>`,
   tabMine: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.5-3.2 4-4.5 7-4.5s5.5 1.3 7 4.5"/></svg>`,
@@ -1140,7 +1191,7 @@ function openContactSettingDialog() {
 function loadSavedCat() {
   try {
     const v = localStorage.getItem('recycle_last_cat');
-    if (['0', '1', '2', '3', '4'].includes(v)) return Number(v);
+    if (['0', '1', '2', '3', '4', '5'].includes(v)) return Number(v);
   } catch (e) {}
   return 1; // default: 环保机回收
 }
@@ -1186,6 +1237,14 @@ const state = {
   quotesSeries: '',
   inBrandFilter: '',
   quotesPageSize: 35,
+  // Chip & Motherboard Catalog (V0.6 chip + chip_price + scrapBoards)
+  chipTab: 'single', // 'single' (顶配单颗) | 'combo' (盖子组装) | 'scrap' (称斤废板)
+  chipVendor: '全部',
+  chipCapFilter: '',
+  chipFilter: '',
+  chipPageSize: 40,
+  comboRamId: ((RAW.chips || []).find(c => c[3] === 'lpddr_pop') || [])[0] || 0,
+  comboRomId: ((RAW.chips || []).find(c => c[3] === 'ufs') || [])[0] || 0,
   // Detail explicit confirmation state (NEVER silently assumed!)
   detailModelId: RAW.hotModelIds[1] || RAW.models[0][0],
   specConfirmed: false,
@@ -1228,8 +1287,183 @@ function getActiveBook() {
 }
 function calcBookPrice(baseVal, book) {
   if (baseVal == null || !book) return null;
-  const adj = book.factor === 1.0 ? baseVal : Math.max(10, Math.round((baseVal * book.factor) / 10) * 10);
+  if (book.factor === 1.0) return baseVal + state.priceOffset;
+  const raw = baseVal * book.factor;
+  const adj = baseVal < 50 ? Math.max(1, Math.round(raw)) : Math.max(10, Math.round(raw / 10) * 10);
   return adj + state.priceOffset;
+}
+/* V0.6 Chip Helpers: Zero-redundancy derivation from chip.chip_type / bga_balls / ram_gb / rom_gb */
+function getChip(id) { return CHIPS_BY_ID.get(id) || null; }
+function getChipTypeLabel(t) {
+  return ({
+    emcp: '合封单颗(eMCP)',
+    umcp: '合封单颗(uMCP)',
+    lpddr_pop: '盖子运存(PoP)',
+    lpddr_flat: '平铺运存',
+    ufs: '独立字库(UFS)',
+    emmc: '独立字库(eMMC)',
+    apple_nand: '苹果硬盘',
+  })[t] || t;
+}
+function formatChipCap(c) {
+  if (!c) return '';
+  const ram = c[5], rom = c[6];
+  if (ram != null && rom != null) return `${ram}+${rom >= 1024 ? '1TB' : rom + 'G'}`;
+  if (ram != null) return `${ram}G 运存`;
+  if (rom != null) return `${rom >= 1024 ? '1TB' : rom + 'G'} 字库`;
+  return '';
+}
+function deriveBoardTypeFromChips(chips) {
+  const types = new Set(chips.map(c => c[3]));
+  if (types.has('emcp') || types.has('umcp')) return { code: 'top_emcp', name: '顶配板', sub: '合封单颗' };
+  if (types.has('lpddr_pop')) return { code: 'cover_pop', name: '盖子板', sub: '运存叠层 + 独立字库' };
+  if (types.has('lpddr_flat')) return { code: 'three_chip', name: '三颗料', sub: '运存与字库分体平铺' };
+  if (types.has('apple_nand')) return { code: 'apple_dual', name: '苹果主板', sub: '双层板' };
+  return { code: 'other', name: '主板芯片', sub: '' };
+}
+function searchChips(rawQ) {
+  const clean = stripInvisible(rawQ).trim();
+  if (!clean || !(RAW.chips || []).length) return [];
+  const key = normalizeCodeKey(clean);
+  const loose = normalizeCodeLookalike(clean);
+  const low = clean.toLowerCase();
+  const res = [];
+  for (const c of RAW.chips) {
+    const mk = normalizeCodeKey(c[2]);
+    const mkLoose = normalizeCodeLookalike(c[2]);
+    const capTxt = formatChipCap(c).toLowerCase();
+    const vendorLow = c[1].toLowerCase();
+    const ballsTxt = c[4] ? `${c[4]}球` : '';
+    let rank = 0, reason = '';
+    if (mk === key) { rank = 100; reason = '芯片丝印精确'; }
+    else if (mkLoose === loose) { rank = 96; reason = '丝印容错'; }
+    else if (key.length >= 3 && mkLoose.includes(loose)) { rank = 88; reason = '芯片丝印'; }
+    else if (ballsTxt && (low === ballsTxt || low === String(c[4]))) { rank = 76; reason = `${ballsTxt}芯片`; }
+    else if (`${vendorLow} ${capTxt} ${ballsTxt}`.includes(low) && low.length >= 2) { rank = 64; reason = '芯片规格'; }
+    else if (key.length >= 4 && damerauDistBounded(loose, mkLoose, 1) <= 1) { rank = 80; reason = '相近丝印'; }
+    if (rank) res.push({ c, rank, reason });
+  }
+  res.sort((a, b) => b.rank - a.rank || b.c[7] - a.c[7]);
+  return res;
+}
+function openChipFocusCard(chipId) {
+  const c = getChip(chipId);
+  const book = getActiveBook();
+  if (!c) return;
+  const board = deriveBoardTypeFromChips([c]);
+  const amt = (!state.expired && book) ? calcBookPrice(c[7], book) : null;
+  const isSingleBoard = c[3] === 'emcp' || c[3] === 'umcp';
+  const unitLabel = isSingleBoard ? '/ 块（单主板）' : '/ 颗';
+  const html = `
+    <div style="text-align:center;padding:8px 0 12px;">
+      <div style="font-size:19px;font-weight:700;color:var(--ink-1);letter-spacing:0.01em;">${esc(c[2])}</div>
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <span class="chip-tag chip-tag-brand">${esc(board.name)}</span>
+        <span class="chip-tag">${esc(c[1])}</span>
+        <span class="chip-tag">${esc(formatChipCap(c))}</span>
+        ${c[4] ? `<span class="chip-tag">${c[4]}球</span>` : ''}
+      </div>
+      <div style="margin:18px 0 8px;">
+        ${amt != null ? `
+          <span style="font-size:22px;font-weight:700;color:var(--price-red);">¥</span>
+          <span style="font-size:44px;font-weight:700;color:var(--price-red);font-variant-numeric:tabular-nums;line-height:1;">${Number(amt).toLocaleString('zh-CN')}</span>
+          <span style="font-size:14px;color:var(--ink-2);margin-left:3px;">${unitLabel}</span>
+        ` : `<div style="font-size:22px;font-weight:700;color:#92400E;">${state.expired ? '报价已过期' : '暂无可用报价'}</div>`}
+      </div>
+      <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · 更新于 ${RAW.snapshotDate} 09:00</div>
+    </div>
+    <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
+      ${esc(c[8] || '要求芯片原拆无破损、无爆角、无缺失；二修动过芯片扣一半，假芯片按无芯片称斤。')}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" class="ui-btn ui-btn-secondary" style="flex:1;" onclick="copyText('${esc(c[2])}','芯片丝印已复制')">复制丝印</button>
+      <button type="button" class="ui-btn ui-btn-primary" style="flex:1;" onclick="openBoardChipGuide()">板型图解</button>
+    </div>
+  `;
+  openHalfDialog('主板芯片参考价', html);
+}
+function openCoverComboFocusCard(ramId, romId) {
+  const ram = getChip(ramId), rom = getChip(romId), book = getActiveBook();
+  if (!ram || !rom) return;
+  const pRam = (!state.expired && book) ? calcBookPrice(ram[7], book) : null;
+  const pRom = (!state.expired && book) ? calcBookPrice(rom[7], book) : null;
+  const total = (pRam != null && pRom != null) ? (pRam + pRom) : null;
+  const html = `
+    <div style="text-align:center;padding:6px 0 12px;">
+      <div style="font-size:17px;font-weight:700;color:var(--ink-1);">盖子板组装参考价</div>
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <span class="chip-tag chip-tag-brand">盖子板（PoP + 独立字库）</span>
+        <span class="chip-tag">${ram[5]}G + ${rom[6] >= 1024 ? '1TB' : rom[6] + 'G'}</span>
+      </div>
+      <div style="margin:16px 0 8px;">
+        ${total != null ? `
+          <span style="font-size:22px;font-weight:700;color:var(--price-red);">¥</span>
+          <span style="font-size:44px;font-weight:700;color:var(--price-red);font-variant-numeric:tabular-nums;line-height:1;">${Number(total).toLocaleString('zh-CN')}</span>
+          <span style="font-size:14px;color:var(--ink-2);margin-left:3px;">/ 套</span>
+        ` : `<div style="font-size:22px;font-weight:700;color:#92400E;">${state.expired ? '报价已过期' : '暂无可用报价'}</div>`}
+      </div>
+    </div>
+    <div class="weui-cells" style="border-radius:10px;overflow:hidden;border:0.5px solid var(--hairline);">
+      <div class="weui-cell compact-cell">
+        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">盖子运存 · ${esc(ram[2])}</p><p class="model-meta-txt">${esc(ram[1])} · ${ram[5]}G · ${ram[4]}球 PoP</p></div>
+        <div class="weui-cell__ft" style="font-weight:700;color:var(--ink-1);font-variant-numeric:tabular-nums;">${pRam != null ? fmtMoney(pRam) : '—'}</div>
+      </div>
+      <div class="weui-cell compact-cell">
+        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">独立字库 · ${esc(rom[2])}</p><p class="model-meta-txt">${esc(rom[1])} · ${rom[6] >= 1024 ? '1TB' : rom[6] + 'G'} · ${rom[4]}球 ${rom[3].toUpperCase()}</p></div>
+        <div class="weui-cell__ft" style="font-weight:700;color:var(--ink-1);font-variant-numeric:tabular-nums;">${pRom != null ? fmtMoney(pRom) : '—'}</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--ink-2);margin:10px 2px 0;line-height:1.5;">盖子板需同时核验上层运存与独立字库均无破损、无二修；任一芯片吹修过按对应部件扣一半。</p>
+  `;
+  openHalfDialog('盖子板组装查价', html);
+}
+function openBoardChipGuide() {
+  const html = `
+    <div style="font-size:13.5px;font-weight:600;color:var(--ink-1);">一秒认清 3 种安卓主板板型</div>
+    <div class="board-svg-grid">
+      <div class="board-svg-item">
+        <svg width="68" height="46" viewBox="0 0 68 46" aria-hidden="true">
+          <rect x="2" y="2" width="64" height="42" rx="6" fill="#E6F4EC" stroke="#07C160" stroke-width="1.2"/>
+          <rect x="8" y="11" width="22" height="24" rx="3" fill="#374151"/><text x="19" y="26" text-anchor="middle" fill="#FFF" font-size="8" font-weight="700">CPU</text>
+          <rect x="36" y="11" width="24" height="24" rx="3" fill="#07C160"/><text x="48" y="21" text-anchor="middle" fill="#FFF" font-size="7" font-weight="700">合封</text><text x="48" y="30" text-anchor="middle" fill="#FFF" font-size="6.5">RAM+ROM</text>
+        </svg>
+        <div class="board-svg-name">顶配板</div>
+        <div class="board-svg-desc">2 芯见 CPU<br/>单颗好拆价高</div>
+      </div>
+      <div class="board-svg-item">
+        <svg width="68" height="46" viewBox="0 0 68 46" aria-hidden="true">
+          <rect x="2" y="2" width="64" height="42" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/>
+          <rect x="8" y="13" width="22" height="22" rx="3" fill="#6B7280" stroke-dasharray="2 1"/>
+          <rect x="11" y="9" width="22" height="22" rx="3" fill="#D97706"/><text x="22" y="22" text-anchor="middle" fill="#FFF" font-size="7" font-weight="700">盖子RAM</text>
+          <rect x="38" y="11" width="22" height="24" rx="3" fill="#2563EB"/><text x="49" y="25" text-anchor="middle" fill="#FFF" font-size="7.5" font-weight="700">字库</text>
+        </svg>
+        <div class="board-svg-name">盖子板</div>
+        <div class="board-svg-desc">运存盖住 CPU<br/>两颗组装算价</div>
+      </div>
+      <div class="board-svg-item">
+        <svg width="68" height="46" viewBox="0 0 68 46" aria-hidden="true">
+          <rect x="2" y="2" width="64" height="42" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/>
+          <rect x="6" y="13" width="16" height="20" rx="2.5" fill="#374151"/><text x="14" y="25" text-anchor="middle" fill="#FFF" font-size="6.5" font-weight="700">CPU</text>
+          <rect x="26" y="13" width="16" height="20" rx="2.5" fill="#D97706"/><text x="34" y="25" text-anchor="middle" fill="#FFF" font-size="6.5" font-weight="700">运存</text>
+          <rect x="46" y="13" width="16" height="20" rx="2.5" fill="#2563EB"/><text x="54" y="25" text-anchor="middle" fill="#FFF" font-size="6.5" font-weight="700">字库</text>
+        </svg>
+        <div class="board-svg-name">三颗料</div>
+        <div class="board-svg-desc">3 芯独立平铺<br/>运存字库分算</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.55;color:var(--ink-2);">
+      <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
+        <strong style="color:var(--ink-1);">字库 / 暂存 / 496 球：</strong>字库 = 闪存(ROM)，暂存 = 运存(RAM)；「多少球」指芯片底部焊锡球数，<strong>496 球</strong>多为骁龙旗舰高价 LPDDR5 运存。
+      </div>
+      <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
+        <strong style="color:var(--ink-1);">收板防亏红线：</strong>热风枪吹修过的<strong>二修芯片扣一半</strong>；主板压弯、芯片爆角或缺失按<strong>称斤废板</strong>算；看丝印首字母速认厂：<code>JZ/JW</code>=美光、<code>KM/KL</code>=三星、<code>H9</code>=海力士。
+      </div>
+      <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
+        <strong style="color:var(--ink-1);">主板小标（如 AN50HY / AL00D）：</strong>华为/荣耀主板屏蔽罩上的原厂小贴纸，不开机时直接凭小标认 4G/5G 与内存容量，支持在搜索框直接输入查询。
+      </div>
+    </div>
+  `;
+  openHalfDialog('主板与芯片速查指南', html);
 }
 function fmtMoney(n) { return '¥' + Number(n).toLocaleString('zh-CN'); }
 function fmtPriceHtml(n) { return `<span class="price-yen">¥</span>${Number(n).toLocaleString('zh-CN')}`; }
@@ -1910,8 +2144,8 @@ function renderIndex() {
           ${state.lastCat === 2 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
         </div>
         <div>
-          <div class="home-digital-name">笔记本</div>
-          <div class="home-digital-sub">MacBook 等</div>
+          <div class="home-digital-name">笔记本电脑</div>
+          <div class="home-digital-sub">MacBook / 轻薄本</div>
         </div>
       </a>
       <a href="javascript:;" class="home-digital-tile ${state.lastCat === 3 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:3 })">
@@ -1931,7 +2165,17 @@ function renderIndex() {
         </div>
         <div>
           <div class="home-digital-name">平板电脑</div>
-          <div class="home-digital-sub">iPad / 平板</div>
+          <div class="home-digital-sub">iPad / 华为 / 小米</div>
+        </div>
+      </a>
+      <a href="javascript:;" class="home-digital-tile ${state.lastCat === 5 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:5 })">
+        <div class="home-cat-top">
+          <div class="home-digital-ico">${SVG.chip}</div>
+          ${state.lastCat === 5 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
+        </div>
+        <div>
+          <div class="home-digital-name">主板芯片</div>
+          <div class="home-digital-sub">顶配单颗 / 盖子组装 / 废板</div>
         </div>
       </a>
     </div>
@@ -1977,9 +2221,240 @@ function openAllSeriesDialog(brandName, seriesPairsJson) {
   openHalfDialog(`${brandName} · 切换系列`, html);
 }
 
-/* Page 2: Flat Quotes Catalog (Tab 2) */
+/* Page 2: Flat Quotes Catalog (Tab 2) — supports 5 device categories + V0.6 Chip/Board Catalog (cat=5) */
+function renderChipCatalogBody() {
+  const book = getActiveBook();
+  const chips = RAW.chips || [];
+  const topChips = chips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+  const popRams = chips.filter(c => c[3] === 'lpddr_pop');
+  const discRoms = chips.filter(c => c[3] === 'ufs' || c[3] === 'emmc');
+  const scrapList = RAW.scrapBoards || [];
+
+  const subTabsHtml = `
+    <div class="chip-subtabs">
+      <button type="button" class="chip-subtab ${state.chipTab === 'single' ? 'active' : ''}" onclick="state.chipTab='single';render()">顶配单颗 (${topChips.length})</button>
+      <button type="button" class="chip-subtab ${state.chipTab === 'combo' ? 'active' : ''}" onclick="state.chipTab='combo';render()">盖子组装</button>
+      <button type="button" class="chip-subtab ${state.chipTab === 'scrap' ? 'active' : ''}" onclick="state.chipTab='scrap';render()">称斤废板</button>
+    </div>
+  `;
+
+  if (state.chipTab === 'combo') {
+    const selRam = getChip(state.comboRamId) || popRams[0];
+    const selRom = getChip(state.comboRomId) || discRoms[0];
+    if (selRam) state.comboRamId = selRam[0];
+    if (selRom) state.comboRomId = selRom[0];
+    const pRam = (selRam && book && !state.expired) ? calcBookPrice(selRam[7], book) : null;
+    const pRom = (selRom && book && !state.expired) ? calcBookPrice(selRom[7], book) : null;
+    const total = (pRam != null && pRom != null) ? (pRam + pRom) : null;
+    return `
+      ${subTabsHtml}
+      <div style="flex:1;overflow-y:auto;background:var(--bg-canvas);padding-bottom:20px;">
+        <div class="chip-combo-total" onclick="openCoverComboFocusCard(${selRam ? selRam[0] : 0}, ${selRom ? selRom[0] : 0})" style="cursor:pointer;">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:600;color:var(--ink-1);">盖子板组装参考总价</div>
+            <div style="font-size:12px;color:var(--ink-2);margin-top:3px;">${selRam ? `${selRam[5]}G(${selRam[4]}球)` : ''} + ${selRom ? `${selRom[6] >= 1024 ? '1TB' : selRom[6] + 'G'}(${selRom[4]}球)` : ''} · 点此大字展示</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            ${total != null ? `<span class="price-val">${fmtPriceHtml(total)}</span>` : `<span class="state-tag state-tag_expired">${state.expired ? '已过期' : '暂无报价'}</span>`}
+          </div>
+        </div>
+
+        <div class="ui-card">
+          <div class="ui-card-hd">
+            <span class="ui-card-title">1. 选盖子运存（PoP 叠层 RAM）</span>
+            <a href="javascript:;" class="ui-card-action" onclick="openBoardChipGuide()">板型图解</a>
+          </div>
+          <div class="weui-cells">
+            ${popRams.map(c => {
+              const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+              const on = selRam && selRam[0] === c[0];
+              return `
+                <a href="javascript:;" class="weui-cell compact-cell" style="background:${on ? 'var(--brand-tint)' : 'var(--bg-surface)'};" onclick="state.comboRamId=${c[0]};render()">
+                  <div class="weui-cell__bd" style="min-width:0;">
+                    <p class="model-name-txt" style="color:${on ? 'var(--brand)' : 'var(--ink-1)'};font-weight:${on ? '600' : '500'};">${esc(c[2])}</p>
+                    <p class="model-meta-txt">${esc(c[1])} · ${c[5]}G 运存 · ${c[4]}球 PoP</p>
+                  </div>
+                  <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : '—'}</div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="ui-card">
+          <div class="ui-card-hd"><span class="ui-card-title">2. 选独立字库（UFS / eMMC 闪存）</span></div>
+          <div class="weui-cells">
+            ${discRoms.map(c => {
+              const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+              const on = selRom && selRom[0] === c[0];
+              return `
+                <a href="javascript:;" class="weui-cell compact-cell" style="background:${on ? 'var(--brand-tint)' : 'var(--bg-surface)'};" onclick="state.comboRomId=${c[0]};render()">
+                  <div class="weui-cell__bd" style="min-width:0;">
+                    <p class="model-name-txt" style="color:${on ? 'var(--brand)' : 'var(--ink-1)'};font-weight:${on ? '600' : '500'};">${esc(c[2])}</p>
+                    <p class="model-meta-txt">${esc(c[1])} · ${c[6] >= 1024 ? '1TB' : c[6] + 'G'} 字库 · ${c[4]}球 ${c[3].toUpperCase()}</p>
+                  </div>
+                  <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : '—'}</div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.chipTab === 'scrap') {
+    const byWeight = scrapList.filter(x => x.unit === '斤');
+    const byPiece = scrapList.filter(x => x.unit !== '斤');
+    return `
+      ${subTabsHtml}
+      <div style="flex:1;overflow-y:auto;background:var(--bg-canvas);padding-bottom:20px;">
+        <div class="ui-card">
+          <div class="ui-card-hd">
+            <span class="ui-card-title">称斤废板（按斤结算，不区分封装）</span>
+            <a href="javascript:;" class="ui-card-action" onclick="openBoardChipGuide()">说明</a>
+          </div>
+          <div class="weui-cells">
+            ${byWeight.map(item => {
+              const amt = (book && !state.expired) ? calcBookPrice(item.price, book) : null;
+              return `
+                <div class="weui-cell compact-cell">
+                  <div class="weui-cell__bd" style="min-width:0;">
+                    <p class="model-name-txt">${esc(item.name)}</p>
+                    <p class="model-meta-txt">${esc(item.desc)}</p>
+                  </div>
+                  <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span><span class="list-max-label">/${esc(item.unit)}</span></span>` : `<span class="state-tag state-tag_expired">已过期</span>`}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        ${byPiece.length ? `
+          <div class="ui-card">
+            <div class="ui-card-hd"><span class="ui-card-title">低配老旧单板（按块统价）</span></div>
+            <div class="weui-cells">
+              ${byPiece.map(item => {
+                const amt = (book && !state.expired) ? calcBookPrice(item.price, book) : null;
+                return `
+                  <div class="weui-cell compact-cell">
+                    <div class="weui-cell__bd" style="min-width:0;">
+                      <p class="model-name-txt">${esc(item.name)}</p>
+                      <p class="model-meta-txt">${esc(item.desc)}</p>
+                    </div>
+                    <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span><span class="list-max-label">/${esc(item.unit)}</span></span>` : '—'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // Default: 顶配单颗 (single-chip eMCP / uMCP catalog from real 43.json)
+  const vendors = ['全部', '三星', '海力士', '美光', '铠侠', '闪迪', '其他颗粒'];
+  const kw = state.chipFilter.trim();
+  let filtered = topChips;
+  if (state.chipVendor !== '全部') filtered = filtered.filter(c => c[1] === state.chipVendor);
+  if (state.chipCapFilter) filtered = filtered.filter(c => formatChipCap(c) === state.chipCapFilter);
+  if (kw) {
+    const matchedIds = new Set(searchChips(kw).map(x => x.c[0]));
+    filtered = filtered.filter(c => matchedIds.has(c[0]));
+  }
+  const caps = Array.from(new Set(topChips.map(c => formatChipCap(c)))).slice(0, 8);
+  const sliced = filtered.slice(0, state.chipPageSize);
+
+  return `
+    ${subTabsHtml}
+    <div class="quotes-split">
+      <div class="brand-rail">
+        ${vendors.map(v => `
+          <button type="button" class="brand-rail-item ${state.chipVendor === v ? 'active' : ''}" onclick="state.chipVendor='${v}';state.chipPageSize=40;render()">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${v}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="quotes-right">
+        <div class="quotes-right-sticky">
+          <div class="quotes-inbrand-bar">
+            <div class="search-pill" style="height:36px;border-radius:8px;padding:0 10px;">
+              ${SVG.search}
+              <input type="text" inputmode="search" id="chipSearchInput" aria-label="搜芯片丝印" placeholder="搜丝印编码，如 JZ478 / KMDP" value="${esc(state.chipFilter)}" oninput="state.chipFilter=this.value;state.chipPageSize=40;keepChipInputFocus()" />
+              ${state.chipFilter ? `<button type="button" class="search-clear-btn" onclick="state.chipFilter='';keepChipInputFocus()">×</button>` : ''}
+            </div>
+          </div>
+          <div class="series-bar-inline">
+            <button type="button" class="chip chip-sm ${state.chipCapFilter === '' ? 'active' : ''}" onclick="state.chipCapFilter='';render()">全部</button>
+            ${caps.slice(0, 5).map(cap => `<button type="button" class="chip chip-sm ${state.chipCapFilter === cap ? 'active' : ''}" onclick="state.chipCapFilter='${esc(cap)}';render()">${esc(cap)}</button>`).join('')}
+          </div>
+        </div>
+        <div style="flex:1;">
+          ${sliced.length ? `
+            <div class="weui-cells" style="margin-top:0;">
+              ${sliced.map(c => {
+                const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+                return `
+                  <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
+                    <div class="weui-cell__bd" style="min-width:0;">
+                      <p class="model-name-txt" style="font-size:14.5px;">${esc(c[2])}</p>
+                      <p class="model-meta-txt">${esc(c[1])} · ${esc(formatChipCap(c))} · ${c[4]}球</p>
+                    </div>
+                    <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : `<span class="state-tag state-tag_expired">已过期</span>`}</div>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+            ${filtered.length > sliced.length ? `
+              <div style="padding:12px;text-align:center;">
+                <button type="button" class="chip" onclick="state.chipPageSize+=40;render()">加载更多（剩余 ${filtered.length - sliced.length} 颗）</button>
+              </div>
+            ` : `<div class="weui-loadmore weui-loadmore_line" style="margin:14px auto;"><span class="weui-loadmore__tips">共 ${filtered.length} 颗合封芯片</span></div>`}
+          ` : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">未找到“${esc(state.chipFilter)}”</span></div>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function keepChipInputFocus() {
+  const el = document.getElementById('chipSearchInput');
+  const pos = el ? el.selectionStart : 0;
+  render();
+  const next = document.getElementById('chipSearchInput');
+  if (next) { next.focus({ preventScroll: true }); next.setSelectionRange(pos, pos); }
+}
+
 function renderQuotes() {
   const canSwitch = getAuthorizedBooks().length >= 2;
+  const quotesTabsHtml = `
+    <div class="quotes-tabs" role="tablist">
+      ${[
+        { id: 1, label: '环保机' },
+        { id: 0, label: '靓机' },
+        { id: 2, label: '笔记本' },
+        { id: 3, label: '相机' },
+        { id: 4, label: '平板' },
+        { id: 5, label: '芯片' },
+      ].map(c => `
+        <div class="quotes-tab ${state.quotesCat === c.id ? 'active' : ''}" role="tab" onclick="saveLastCat(${c.id});state.quotesCat=${c.id};state.quotesSeries='';state.inBrandFilter='';state.quotesPageSize=35;state.quotesRightScroll=0;render()">${c.label}</div>
+      `).join('')}
+    </div>
+  `;
+
+  if (state.quotesCat === 5) {
+    return `
+      <div class="quotes-root">
+        ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 断网模式</div>` : ''}
+        ${quotesTabsHtml}
+        <div class="quotes-meta-strip">
+          <span>收录 ${(RAW.chips || []).length} 颗芯片 · ${(RAW.scrapBoards || []).length} 档废板</span>
+          <a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型图解</a>
+        </div>
+        ${renderChipCatalogBody()}
+      </div>
+    `;
+  }
+
   const catModels = RAW.models.filter(m => m[1] === state.quotesCat);
 
   const brandCounts = new Map();
@@ -2035,18 +2510,7 @@ function renderQuotes() {
   return `
     <div class="quotes-root">
       ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 断网模式</div>` : ''}
-
-      <div class="quotes-tabs" role="tablist">
-        ${[
-          { id: 1, label: '环保机' },
-          { id: 0, label: '靓机' },
-          { id: 2, label: '笔记本' },
-          { id: 3, label: '相机' },
-          { id: 4, label: '平板' },
-        ].map(c => `
-          <div class="quotes-tab ${state.quotesCat === c.id ? 'active' : ''}" role="tab" onclick="saveLastCat(${c.id});state.quotesCat=${c.id};state.quotesSeries='';state.inBrandFilter='';state.quotesPageSize=35;state.quotesRightScroll=0;render()">${c.label}</div>
-        `).join('')}
-      </div>
+      ${quotesTabsHtml}
 
       <div class="quotes-meta-strip">
         <span>共 ${catModels.length} 款机型</span>
@@ -2716,9 +3180,11 @@ function highlightSearchTitle(title, rawQ) {
 function renderSearch() {
   const q = state.searchQuery;
   const results = q.trim() ? searchAllModels(q, state.searchBrandIdx) : [];
+  const chipResults = (q.trim() && state.searchBrandIdx === -1) ? searchChips(q) : [];
   const isAmbiguous = q.trim().length > 0 && q.trim().length <= 2 && results.length > 1;
   const allFuzzy = results.length > 0 && results.slice(0, 5).every(r => r.isFuzzy);
   const hotBrands = RAW.brands.map((b, i) => ({ ...b, idx: i })).filter(b => b.hot);
+  const book = getActiveBook();
 
   let content = '';
   if (!q.trim()) {
@@ -2733,24 +3199,45 @@ function renderSearch() {
         </div>
       </div>
       <div class="ui-card">
-        <div class="ui-card-hd"><span class="ui-card-title">常用搜索（支持简称 / 拼音 / 错别字 / Model No.）</span></div>
+        <div class="ui-card-hd"><span class="ui-card-title">常用搜索（型号 / 简称 / 拼音 / 主板小标 / 芯片丝印）</span></div>
         <div style="padding:2px 14px 14px;display:flex;flex-wrap:wrap;gap:6px;">
-          ${['16pm 256', 'A3297', 'iphoen 16 pr', '平果 16', '华为 m70p', 'MacBook M4', 'A7M4', 'K80 12 256'].map(ex => `<button type="button" class="chip chip-sm" onclick="state.searchQuery='${ex}';state.searchLimit=40;render()">${ex}</button>`).join('')}
+          ${['16pm 256', 'A3297', 'JZ478', 'AN50HY', 'iphoen 16 pr', '平果 16', 'MacBook M4', 'A7M4'].map(ex => `<button type="button" class="chip chip-sm" onclick="state.searchQuery='${ex}';state.searchLimit=40;render()">${ex}</button>`).join('')}
         </div>
       </div>
     `;
-  } else if (results.length === 0) {
+  } else if (results.length === 0 && chipResults.length === 0) {
     content = `
       <div class="ui-card" style="padding:36px 20px;text-align:center;">
         <i class="weui-icon-info weui-icon_msg" style="color:var(--ink-3);"></i>
         <h2 style="font-size:17px;font-weight:600;color:var(--ink-1);margin:14px 0 6px;">未找到匹配结果</h2>
-        <p style="font-size:13.5px;color:var(--ink-2);line-height:1.55;margin:0 0 20px;">未找到与“${esc(q)}”匹配的机型，可尝试型号简称、拼音或机身 Model No.；若确未收录可提交反馈。</p>
+        <p style="font-size:13.5px;color:var(--ink-2);line-height:1.55;margin:0 0 20px;">未找到与“${esc(q)}”匹配的机型或芯片，可尝试型号简称、拼音、主板小标或芯片丝印；若确未收录可提交反馈。</p>
         <a href="javascript:;" class="ui-btn ui-btn-primary ui-btn-block" data-query="${esc(q)}" onclick="navigate('feedback', { feedbackType:'missing_model', feedbackText:'机型搜索问题：'+this.dataset.query })">反馈机型问题</a>
       </div>
     `;
   } else {
+    const chipSection = chipResults.length ? `
+      <div class="ui-section-hd"><span>匹配到 ${chipResults.length} 颗主板芯片</span><a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="navigate('quotes',{cat:5})">全部芯片 ›</a></div>
+      <div class="ui-card" style="margin-top:0;">
+        <div class="weui-cells">
+          ${chipResults.slice(0, 6).map(({ c, reason }) => {
+            const board = deriveBoardTypeFromChips([c]);
+            const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+            return `
+              <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
+                <div class="weui-cell__hd" style="margin-right:10px;"><span class="brand-logo-fallback" style="background:var(--brand-tint);color:var(--brand);">芯</span></div>
+                <div class="weui-cell__bd" style="min-width:0;">
+                  <p class="model-name-txt">${highlightSearchTitle(c[2], q)}</p>
+                  <p class="model-meta-txt">${esc([c[1], board.name, formatChipCap(c), c[4] ? `${c[4]}球` : '', reason].filter(Boolean).join(' · '))}</p>
+                </div>
+                <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-label">${(c[3]==='emcp'||c[3]==='umcp') ? '单板' : '单颗'}</span><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : '—'}</div>
+              </a>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
     const sliced = results.slice(0, state.searchLimit);
-    content = `
+    const modelSection = results.length ? `
       ${isAmbiguous ? `<div class="offline-strip">找到 ${results.length} 款相近机型，请点选确认。</div>` : ''}
       ${(!isAmbiguous && allFuzzy) ? `<div class="fuzzy-tip-strip"><span>已智能容错匹配相近机型（支持拼音、简称、错别字与 Model No.）</span></div>` : ''}
       <div class="ui-section-hd"><span>共找到 ${results.length} 款机型</span><span>列表为最高参考价</span></div>
@@ -2778,7 +3265,8 @@ function renderSearch() {
           <button type="button" class="chip" onclick="state.searchLimit+=40;render()">加载更多（剩余 ${results.length - sliced.length} 款）</button>
         </div>
       ` : '<div style="height:16px;"></div>'}
-    `;
+    ` : '<div style="height:16px;"></div>';
+    content = chipSection + modelSection;
   }
 
   return `
@@ -2944,6 +3432,42 @@ function renderModelDetail() {
             }).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
           </div>
         </div>
+
+        ${(() => {
+          const chipVariants = (RAW.modelChipMap && RAW.modelChipMap[String(m[0])]) || [];
+          const hasChipCue = chipVariants.length > 0 || (m[1] === 1 && /496球|芯片|主板|小标|顶配|盖子/.test(remark));
+          if (!hasChipCue) return '';
+          return `
+            <div class="ui-card detail-chip-card">
+              <div class="detail-chip-hd">
+                <span class="detail-quote-title">主板与芯片参考</span>
+                <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型与术语图解 ›</a>
+              </div>
+              ${chipVariants.length ? chipVariants.map(([vno, cids, vnote]) => {
+                const vChips = cids.map(getChip).filter(Boolean);
+                const board = deriveBoardTypeFromChips(vChips);
+                const balls = Array.from(new Set(vChips.map(c => c[4]).filter(Boolean))).map(b => `${b}球`).join(' + ');
+                return `
+                  <div class="detail-chip-variant">
+                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                      ${chipVariants.length > 1 ? `<span class="chip-tag">方案${vno}</span>` : ''}
+                      <span class="chip-tag chip-tag-brand">${esc(board.name)} · ${esc(board.sub)}</span>
+                      ${balls ? `<span class="chip-tag">${esc(balls)}</span>` : ''}
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                      ${vChips.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})</button>`).join('')}
+                    </div>
+                    ${vnote ? `<div style="font-size:12px;color:var(--ink-2);margin-top:5px;">${esc(vnote)}</div>` : ''}
+                  </div>
+                `;
+              }).join('') : `
+                <div style="font-size:12.5px;color:var(--ink-2);line-height:1.5;">
+                  本机环保机验货请重点核对主板芯片是否原拆无破损、无二修痕迹及主板小标编码（点右上角查看 10 秒认板图解）。
+                </div>
+              `}
+            </div>
+          `;
+        })()}
 
         ${remark ? `<div class="detail-remark-box"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
 
@@ -3333,8 +3857,10 @@ function render() {
   };
   document.getElementById('pageBody').innerHTML = map[state.page]();
   if (state.page === 'quotes') {
-    document.getElementById('quotesRightScroll').scrollTop = state.quotesRightScroll;
-    document.getElementById('brandRail').scrollTop = state.brandRailScroll;
+    const qr = document.getElementById('quotesRightScroll');
+    const br = document.getElementById('brandRail');
+    if (qr) qr.scrollTop = state.quotesRightScroll;
+    if (br) br.scrollTop = state.brandRailScroll;
   }
   if (state.focusCard) renderFocusCard();
   if (state.page === 'search' && state.shouldFocusSearch) {
