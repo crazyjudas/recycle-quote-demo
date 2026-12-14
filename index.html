@@ -1296,6 +1296,7 @@ function calcBookPrice(baseVal, book) {
 function getChip(id) { return CHIPS_BY_ID.get(id) || null; }
 function getChipTypeLabel(t) {
   return ({
+    cpu: '处理器 (CPU)',
     emcp: '合封单颗(eMCP)',
     umcp: '合封单颗(uMCP)',
     lpddr_pop: '盖子运存(PoP)',
@@ -1305,8 +1306,13 @@ function getChipTypeLabel(t) {
     apple_nand: '苹果硬盘',
   })[t] || t;
 }
+function getChipDisplayName(c) {
+  if (!c) return '';
+  return c[9] ? `${c[9]} (${c[2]})` : c[2];
+}
 function formatChipCap(c) {
   if (!c) return '';
+  if (c[3] === 'cpu') return c[9] || '处理器';
   const ram = c[5], rom = c[6];
   if (ram != null && rom != null) return `${ram}+${rom >= 1024 ? '1TB' : rom + 'G'}`;
   if (ram != null) return `${ram}G 运存`;
@@ -1314,11 +1320,13 @@ function formatChipCap(c) {
   return '';
 }
 function deriveBoardTypeFromChips(chips) {
-  const types = new Set(chips.map(c => c[3]));
+  const memChips = chips.filter(c => c[3] !== 'cpu');
+  const types = new Set(memChips.map(c => c[3]));
   if (types.has('emcp') || types.has('umcp')) return { code: 'top_emcp', name: '顶配板', sub: '合封单颗' };
   if (types.has('lpddr_pop')) return { code: 'cover_pop', name: '盖子板', sub: '运存叠层 + 独立字库' };
   if (types.has('lpddr_flat')) return { code: 'three_chip', name: '三颗料', sub: '运存与字库分体平铺' };
-  if (types.has('apple_nand')) return { code: 'apple_dual', name: '苹果主板', sub: '双层板' };
+  if (types.has('apple_nand')) return { code: 'apple_dual', name: '苹果双层板', sub: 'CPU + 独立硬盘' };
+  if (chips.some(c => c[3] === 'cpu')) return { code: 'cpu', name: '处理器', sub: 'SoC 主控芯片' };
   return { code: 'other', name: '主板芯片', sub: '' };
 }
 function searchChips(rawQ) {
@@ -1327,40 +1335,46 @@ function searchChips(rawQ) {
   const key = normalizeCodeKey(clean);
   const loose = normalizeCodeLookalike(clean);
   const low = clean.toLowerCase();
+  const compactLow = low.replace(/\s+/g, '');
   const res = [];
   for (const c of RAW.chips) {
     const mk = normalizeCodeKey(c[2]);
     const mkLoose = normalizeCodeLookalike(c[2]);
+    const nameLow = (c[9] || '').toLowerCase();
+    const nameCompact = nameLow.replace(/\s+/g, '');
     const capTxt = formatChipCap(c).toLowerCase();
     const vendorLow = c[1].toLowerCase();
     const ballsTxt = c[4] ? `${c[4]}球` : '';
     let rank = 0, reason = '';
-    if (mk === key) { rank = 100; reason = '芯片丝印精确'; }
+    if (mk === key) { rank = 100; reason = c[3] === 'cpu' ? 'CPU 料号' : '芯片丝印精确'; }
     else if (mkLoose === loose) { rank = 96; reason = '丝印容错'; }
-    else if (key.length >= 3 && mkLoose.includes(loose)) { rank = 88; reason = '芯片丝印'; }
+    else if (nameCompact && (nameCompact === compactLow || (compactLow.length >= 3 && nameCompact.includes(compactLow)))) { rank = 92; reason = '处理器型号'; }
+    else if (key.length >= 3 && mkLoose.includes(loose)) { rank = 88; reason = c[3] === 'cpu' ? 'CPU 料号' : '芯片丝印'; }
     else if (ballsTxt && (low === ballsTxt || low === String(c[4]))) { rank = 76; reason = `${ballsTxt}芯片`; }
-    else if (`${vendorLow} ${capTxt} ${ballsTxt}`.includes(low) && low.length >= 2) { rank = 64; reason = '芯片规格'; }
+    else if (`${vendorLow} ${nameLow} ${capTxt} ${ballsTxt}`.includes(low) && low.length >= 2) { rank = 64; reason = '芯片规格'; }
     else if (key.length >= 4 && damerauDistBounded(loose, mkLoose, 1) <= 1) { rank = 80; reason = '相近丝印'; }
     if (rank) res.push({ c, rank, reason });
   }
-  res.sort((a, b) => b.rank - a.rank || b.c[7] - a.c[7]);
+  res.sort((a, b) => b.rank - a.rank || (b.c[7] || 0) - (a.c[7] || 0));
   return res;
 }
 function openChipFocusCard(chipId) {
   const c = getChip(chipId);
   const book = getActiveBook();
   if (!c) return;
+  const isCpu = c[3] === 'cpu';
   const board = deriveBoardTypeFromChips([c]);
-  const amt = (!state.expired && book) ? calcBookPrice(c[7], book) : null;
+  const amt = (!state.expired && book && c[7] != null) ? calcBookPrice(c[7], book) : null;
   const isSingleBoard = c[3] === 'emcp' || c[3] === 'umcp';
   const unitLabel = isSingleBoard ? '/ 块（单主板）' : '/ 颗';
   const html = `
     <div style="text-align:center;padding:8px 0 12px;">
-      <div style="font-size:19px;font-weight:700;color:var(--ink-1);letter-spacing:0.01em;">${esc(c[2])}</div>
+      <div style="font-size:19px;font-weight:700;color:var(--ink-1);letter-spacing:0.01em;">${esc(c[9] || c[2])}</div>
+      ${c[9] ? `<div style="font-size:13px;color:var(--ink-2);margin-top:3px;">料号丝印：${esc(c[2])}</div>` : ''}
       <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px;">
         <span class="chip-tag chip-tag-brand">${esc(board.name)}</span>
         <span class="chip-tag">${esc(c[1])}</span>
-        <span class="chip-tag">${esc(formatChipCap(c))}</span>
+        ${!isCpu ? `<span class="chip-tag">${esc(formatChipCap(c))}</span>` : ''}
         ${c[4] ? `<span class="chip-tag">${c[4]}球</span>` : ''}
       </div>
       <div style="margin:18px 0 8px;">
@@ -1368,19 +1382,21 @@ function openChipFocusCard(chipId) {
           <span style="font-size:22px;font-weight:700;color:var(--price-red);">¥</span>
           <span style="font-size:44px;font-weight:700;color:var(--price-red);font-variant-numeric:tabular-nums;line-height:1;">${Number(amt).toLocaleString('zh-CN')}</span>
           <span style="font-size:14px;color:var(--ink-2);margin-left:3px;">${unitLabel}</span>
-        ` : `<div style="font-size:22px;font-weight:700;color:#92400E;">${state.expired ? '报价已过期' : '暂无可用报价'}</div>`}
+        ` : `<div style="font-size:20px;font-weight:700;color:var(--link);">${state.expired ? '报价已过期' : (isCpu ? '随整机 / 套件人工核价' : '暂无可用报价')}</div>`}
       </div>
       <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · 更新于 ${RAW.snapshotDate} 09:00</div>
     </div>
-    <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
-      ${esc(c[8] || '要求芯片原拆无破损、无爆角、无缺失；二修动过芯片扣一半，假芯片或损坏芯片按人工核价。')}
-    </div>
+    ${c[8] ? `
+      <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
+        ${esc(c[8])}
+      </div>
+    ` : ''}
     <div style="display:flex;gap:8px;margin-top:14px;">
-      <button type="button" class="ui-btn ui-btn-secondary" style="flex:1;" onclick="copyText('${esc(c[2])}','芯片丝印已复制')">复制丝印</button>
+      <button type="button" class="ui-btn ui-btn-secondary" style="flex:1;" onclick="copyText('${esc(c[2])}','料号已复制')">复制料号</button>
       <button type="button" class="ui-btn ui-btn-primary" style="flex:1;" onclick="openBoardChipGuide()">板型图解</button>
     </div>
   `;
-  openHalfDialog('主板芯片参考价', html);
+  openHalfDialog(isCpu ? '处理器芯片信息' : '主板芯片参考价', html);
 }
 function openCoverComboFocusCard(ramId, romId) {
   const ram = getChip(ramId), rom = getChip(romId), book = getActiveBook();
@@ -1453,10 +1469,7 @@ function openBoardChipGuide() {
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.55;color:var(--ink-2);">
       <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
-        <strong style="color:var(--ink-1);">字库 / 暂存 / 496 球：</strong>字库 = 闪存(ROM)，暂存 = 运存(RAM)；「多少球」指芯片底部焊锡球数，<strong>496 球</strong>多为骁龙旗舰高价 LPDDR5 运存。
-      </div>
-      <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
-        <strong style="color:var(--ink-1);">收板防亏红线：</strong>热风枪吹修过的<strong>二修芯片扣一半</strong>；主板压弯、芯片爆角或缺失不按好片收；看丝印首字母速认厂：<code>JZ/JW</code>=美光、<code>KM/KL</code>=三星、<code>H9</code>=海力士。
+        <strong style="color:var(--ink-1);">字库 / 暂存 / 496 球：</strong>字库 = 闪存(ROM)，暂存 = 运存(RAM)；「多少球」指芯片底部焊锡球数，<strong>496 球</strong>多为旗舰高价 LPDDR5 运存。
       </div>
       <div style="background:var(--bg-canvas);padding:10px 12px;border-radius:8px;">
         <strong style="color:var(--ink-1);">主板小标（如 AN50HY / AL00D）：</strong>华为/荣耀主板屏蔽罩上的原厂小贴纸，不开机时直接凭小标认 4G/5G 与内存容量，支持在搜索框直接输入查询。
@@ -2228,13 +2241,43 @@ function renderChipCatalogBody() {
   const topChips = chips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
   const popRams = chips.filter(c => c[3] === 'lpddr_pop');
   const discRoms = chips.filter(c => c[3] === 'ufs' || c[3] === 'emmc');
+  const cpuChips = chips.filter(c => c[3] === 'cpu');
 
   const subTabsHtml = `
     <div class="chip-subtabs">
       <button type="button" class="chip-subtab ${state.chipTab === 'single' ? 'active' : ''}" onclick="state.chipTab='single';render()">顶配单颗 (${topChips.length})</button>
       <button type="button" class="chip-subtab ${state.chipTab === 'combo' ? 'active' : ''}" onclick="state.chipTab='combo';render()">盖子组装</button>
+      <button type="button" class="chip-subtab ${state.chipTab === 'cpu' ? 'active' : ''}" onclick="state.chipTab='cpu';render()">处理器 CPU</button>
     </div>
   `;
+
+  if (state.chipTab === 'cpu') {
+    return `
+      ${subTabsHtml}
+      <div style="flex:1;overflow-y:auto;background:var(--bg-canvas);padding-bottom:20px;">
+        <div class="ui-card">
+          <div class="ui-card-hd">
+            <span class="ui-card-title">主流手机处理器（CPU / SoC）</span>
+            <span style="font-size:12px;color:var(--ink-3);">共 ${cpuChips.length} 款</span>
+          </div>
+          <div class="weui-cells">
+            ${cpuChips.map(c => {
+              const amt = (book && !state.expired && c[7] != null) ? calcBookPrice(c[7], book) : null;
+              return `
+                <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
+                  <div class="weui-cell__bd" style="min-width:0;">
+                    <p class="model-name-txt">${esc(c[9] || c[2])}</p>
+                    <p class="model-meta-txt">${esc(c[1])} · 料号 ${esc(c[2])}${c[8] ? ` · ${esc(c[8])}` : ''}</p>
+                  </div>
+                  <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : `<span class="state-tag state-tag_inquiry">人工核价</span>`}</div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   if (state.chipTab === 'combo') {
     const selRam = getChip(state.comboRamId) || popRams[0];
@@ -3169,16 +3212,17 @@ function renderSearch() {
       <div class="ui-card" style="margin-top:0;">
         <div class="weui-cells">
           ${chipResults.slice(0, 6).map(({ c, reason }) => {
+            const isCpu = c[3] === 'cpu';
             const board = deriveBoardTypeFromChips([c]);
-            const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+            const amt = (book && !state.expired && c[7] != null) ? calcBookPrice(c[7], book) : null;
             return `
               <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
-                <div class="weui-cell__hd" style="margin-right:10px;"><span class="brand-logo-fallback" style="background:var(--brand-tint);color:var(--brand);">芯</span></div>
+                <div class="weui-cell__hd" style="margin-right:10px;"><span class="brand-logo-fallback" style="background:var(--brand-tint);color:var(--brand);">${isCpu ? 'U' : '芯'}</span></div>
                 <div class="weui-cell__bd" style="min-width:0;">
-                  <p class="model-name-txt">${highlightSearchTitle(c[2], q)}</p>
-                  <p class="model-meta-txt">${esc([c[1], board.name, formatChipCap(c), c[4] ? `${c[4]}球` : '', reason].filter(Boolean).join(' · '))}</p>
+                  <p class="model-name-txt">${highlightSearchTitle(c[9] ? `${c[9]} (${c[2]})` : c[2], q)}</p>
+                  <p class="model-meta-txt">${esc([c[1], board.name, !isCpu ? formatChipCap(c) : '', c[4] ? `${c[4]}球` : '', reason].filter(Boolean).join(' · '))}</p>
                 </div>
-                <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-label">${(c[3]==='emcp'||c[3]==='umcp') ? '单板' : '单颗'}</span><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : '—'}</div>
+                <div class="weui-cell__ft">${amt != null ? `<span class="list-max-price"><span class="list-max-label">${(c[3]==='emcp'||c[3]==='umcp') ? '单板' : '单颗'}</span><span class="list-max-yen">¥</span><span class="list-max-num">${amt}</span></span>` : `<span class="state-tag state-tag_inquiry" style="font-size:12px;">${isCpu ? '人工核价' : '—'}</span>`}</div>
               </a>
             `;
           }).join('')}
@@ -3389,29 +3433,39 @@ function renderModelDetail() {
           return `
             <div class="ui-card detail-chip-card">
               <div class="detail-chip-hd">
-                <span class="detail-quote-title">主板与芯片参考</span>
-                <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型与术语图解 ›</a>
+                <span class="detail-quote-title">处理器与芯片信息</span>
+                <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;" onclick="openBoardChipGuide()">板型图解 ›</a>
               </div>
               ${chipVariants.length ? chipVariants.map(([vno, cids, vnote]) => {
                 const vChips = cids.map(getChip).filter(Boolean);
+                const cpus = vChips.filter(c => c[3] === 'cpu');
+                const mems = vChips.filter(c => c[3] !== 'cpu');
                 const board = deriveBoardTypeFromChips(vChips);
-                const balls = Array.from(new Set(vChips.map(c => c[4]).filter(Boolean))).map(b => `${b}球`).join(' + ');
+                const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(b => `${b}球`).join(' + ');
                 return `
                   <div class="detail-chip-variant">
+                    ${cpus.length ? `
+                      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                        <span style="font-size:12px;color:var(--ink-2);font-weight:500;">CPU</span>
+                        ${cpus.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])} · ${esc(c[2])}</button>`).join('')}
+                      </div>
+                    ` : ''}
                     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
                       ${chipVariants.length > 1 ? `<span class="chip-tag">方案${vno}</span>` : ''}
-                      <span class="chip-tag chip-tag-brand">${esc(board.name)} · ${esc(board.sub)}</span>
+                      <span class="chip-tag chip-tag-brand">${esc(board.name)}${board.sub ? ` · ${esc(board.sub)}` : ''}</span>
                       ${balls ? `<span class="chip-tag">${esc(balls)}</span>` : ''}
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                      ${vChips.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})</button>`).join('')}
-                    </div>
+                    ${mems.length ? `
+                      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                        ${mems.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})</button>`).join('')}
+                      </div>
+                    ` : ''}
                     ${vnote ? `<div style="font-size:12px;color:var(--ink-2);margin-top:5px;">${esc(vnote)}</div>` : ''}
                   </div>
                 `;
               }).join('') : `
                 <div style="font-size:12.5px;color:var(--ink-2);line-height:1.5;">
-                  本机环保机验货请重点核对主板芯片是否原拆无破损、无二修痕迹及主板小标编码（点右上角查看 10 秒认板图解）。
+                  本机环保机验货请重点核对主板芯片与小标编码（点右上角查看板型图解）。
                 </div>
               `}
             </div>
