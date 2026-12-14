@@ -423,6 +423,23 @@
   .detail-chip-val {
     flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
   }
+  .detail-chip-stack {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  }
+  .detail-chip-item {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  }
+  .detail-chip-vendor {
+    font-weight: 500; opacity: 0.8;
+  }
+  .detail-chip-mix-hint {
+    display: block; font-size: 10.5px; font-weight: 500; color: var(--ink-3);
+    line-height: 1.2; margin-top: 2px;
+  }
+  .detail-board-chip {
+    min-height: 28px; padding: 3px 9px; border-radius: 6px;
+    font-size: 12px;
+  }
   .detail-chip-right {
     display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 2px;
   }
@@ -1407,6 +1424,7 @@ const state = {
   detailModelId: RAW.hotModelIds[1] || RAW.models[0][0],
   specConfirmed: false,
   showMutedConds: false,
+  selectedChipVariantIdx: 0,
   composing: false,
   selectedCap: '',
   selectedWarranty: '',
@@ -1982,6 +2000,7 @@ function navigate(page, opts = {}) {
   if (opts.modelId !== undefined) {
     state.detailModelId = opts.modelId;
     state.showMutedConds = false;
+    state.selectedChipVariantIdx = 0;
     const m = getModel(opts.modelId);
     const dims = parseModelDimensions(m);
     if (dims.hasSpec) {
@@ -3487,35 +3506,77 @@ function renderModelDetail() {
     if (c[6] != null) return c[6] >= 1024 ? '1TB' : `${c[6]}G`;
     return '';
   };
+  const parseActiveSpecCap = specStr => {
+    const s = String(specStr || '').trim();
+    if (!s || s === '通用') return { ram: null, rom: null };
+    const rr = s.match(/(\d+)\s*\+\s*(\d+(?:\.\d+)?)\s*(tb|t|gb|g)?/i);
+    if (rr) {
+      const ram = parseFloat(rr[1]);
+      const u = (rr[3] || '').toLowerCase();
+      const num = parseFloat(rr[2]);
+      const rom = (u === 'tb' || u === 't' || num <= 4) ? Math.round(num * 1024) : Math.round(num);
+      return { ram, rom };
+    }
+    const ro = s.match(/(\d+(?:\.\d+)?)\s*(tb|t|gb|g)/i);
+    if (ro) {
+      const u = (ro[2] || '').toLowerCase();
+      const num = parseFloat(ro[1]);
+      const rom = (u === 'tb' || u === 't') ? Math.round(num * 1024) : Math.round(num);
+      return { ram: null, rom };
+    }
+    return { ram: null, rom: null };
+  };
+  const activeSpecLabel = dims.hasSpec ? state.selectedCap : (siblingGrp ? siblingGrp.currentSpec : '');
+  const activeSpecCap = parseActiveSpecCap(activeSpecLabel);
+
   const renderChipPillWithBalls = (c, isCpu = false) => {
     const sc = isCpu ? '' : formatCompactChipCap(c);
-    const label = isCpu
-      ? (c[9] ? `${c[9]} · ${c[2]}` : c[2])
-      : `${c[2]}${sc ? ` · ${sc}` : ''}`;
+    const labelHtml = isCpu
+      ? esc(c[9] ? `${c[9]} · ${c[2]}` : c[2])
+      : `<span class="detail-chip-vendor">${esc(c[1])}</span><span>${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</span>`;
     return `
-      <span style="display:inline-flex;align-items:center;gap:4px;max-width:100%;">
-        <button type="button" class="detail-chip-pill ${isCpu ? 'detail-chip-pill-cpu' : ''}" onclick="openChipFocusCard(${c[0]})">${esc(label)}</button>
+      <span class="detail-chip-item">
+        <button type="button" class="detail-chip-pill ${isCpu ? 'detail-chip-pill-cpu' : ''}" onclick="openChipFocusCard(${c[0]})">${labelHtml}</button>
         ${c[4] ? `<span class="detail-chip-balls">${c[4]}球</span>` : ''}
       </span>
     `;
   };
   const renderChipRowsForVariant = (vChips, rightHtml = '') => {
     const cpus = vChips.filter(c => c[3] === 'cpu');
-    const rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
-    const roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
-    const combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+    let rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
+    let roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
+    let combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+    // Match active spec RAM/ROM capacity when multi-capacity chips exist on the same model
+    if (activeSpecCap.ram != null && rams.length > 1) {
+      const matched = rams.filter(c => c[5] === activeSpecCap.ram);
+      if (matched.length) rams = matched;
+    }
+    if (activeSpecCap.rom != null && roms.length > 1) {
+      const matched = roms.filter(c => c[6] === activeSpecCap.rom);
+      if (matched.length) roms = matched;
+    }
+    if ((activeSpecCap.ram != null || activeSpecCap.rom != null) && combos.length > 1) {
+      const matched = combos.filter(c =>
+        (activeSpecCap.ram == null || c[5] === activeSpecCap.ram) &&
+        (activeSpecCap.rom == null || c[6] === activeSpecCap.rom)
+      );
+      if (matched.length) combos = matched;
+    }
     const rows = [];
     if (cpus.length) rows.push({ key: 'CPU', chips: cpus, isCpu: true });
     if (rams.length) rows.push({ key: '运存', chips: rams, isCpu: false });
     if (roms.length) rows.push({ key: '闪存', chips: roms, isCpu: false });
     if (combos.length) rows.push({ key: '合封', chips: combos, isCpu: false });
-    return rows.map((r, idx) => `
-      <div class="detail-chip-row">
-        <span class="detail-chip-key">${r.key}</span>
-        <div class="detail-chip-val">${r.chips.map(c => renderChipPillWithBalls(c, r.isCpu)).join('')}</div>
-        ${idx === 0 && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
-      </div>
-    `).join('');
+    return rows.map((r, idx) => {
+      const isMulti = !r.isCpu && r.chips.length > 1;
+      return `
+        <div class="detail-chip-row">
+          <span class="detail-chip-key">${r.key}${isMulti ? `<span class="detail-chip-mix-hint">混用</span>` : ''}</span>
+          <div class="${isMulti ? 'detail-chip-stack' : 'detail-chip-val'}">${r.chips.map(c => renderChipPillWithBalls(c, r.isCpu)).join('')}</div>
+          ${idx === 0 && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
+        </div>
+      `;
+    }).join('');
   };
   const compactChipHtml = (() => {
     if (!showChipSection) return '';
@@ -3541,26 +3602,22 @@ function renderModelDetail() {
       const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(board.name)}</span>`;
       return `<div class="detail-chip-inline" id="detailChipSection">${renderChipRowsForVariant(vChips, rightHtml)}</div>`;
     }
-    // Multi-batch variant phone (e.g. Pro7 / 畅享9 plus: shared CPU + cleanly separated batches)
-    const v0Cpus = chipVariants[0][1].map(getChip).filter(c => c && c[3] === 'cpu');
+    // Same spec with multiple board variants (e.g. 顶配板 vs 盖子板, or 三颗料 AL00 vs 盖子板 AN00): inline board switcher!
+    const vIdx = Math.min(state.selectedChipVariantIdx || 0, chipVariants.length - 1);
+    const activeVariant = chipVariants[vIdx];
+    const activeChips = activeVariant[1].map(getChip).filter(Boolean);
+    const boardTabs = chipVariants.map(([vno, cids, vnote], i) => {
+      const bName = deriveBoardTypeFromChips(cids.map(getChip).filter(Boolean)).name;
+      const label = (vnote && vnote.length <= 12) ? vnote : `${bName} ${vno}`;
+      return `<button type="button" class="chip detail-board-chip ${i === vIdx ? 'is-selected' : ''}" aria-pressed="${i === vIdx}" onclick="selectChipVariant(${i})">${esc(label)}</button>`;
+    }).join('');
     return `
       <div class="detail-chip-inline" id="detailChipSection">
-        ${v0Cpus.length ? `
-          <div class="detail-chip-row">
-            <span class="detail-chip-key">CPU</span>
-            <div class="detail-chip-val">${v0Cpus.map(c => renderChipPillWithBalls(c, true)).join('')}</div>
-          </div>
-        ` : ''}
-        ${chipVariants.map(([vno, cids]) => {
-          const vChips = cids.map(getChip).filter(c => c && c[3] !== 'cpu');
-          const board = deriveBoardTypeFromChips(vChips);
-          return `
-            <div class="detail-chip-batch">
-              <div class="detail-chip-batch-hd"><span class="chip-tag chip-tag-brand">方案${vno} · ${esc(board.name)}</span></div>
-              ${renderChipRowsForVariant(vChips)}
-            </div>
-          `;
-        }).join('')}
+        <div class="detail-chip-row" style="margin-bottom:7px;">
+          <span class="detail-chip-key" style="padding-top:5px;">板子</span>
+          <div class="detail-chip-val">${boardTabs}</div>
+        </div>
+        ${renderChipRowsForVariant(activeChips)}
       </div>
     `;
   })();
@@ -3734,6 +3791,10 @@ function renderDetailKeepScroll() {
   const nextPb = document.getElementById('pageBody');
   if (nextPb) nextPb.scrollTop = prevTop;
 }
+function selectChipVariant(idx) {
+  state.selectedChipVariantIdx = idx;
+  renderDetailKeepScroll();
+}
 function toggleMutedConds() {
   state.showMutedConds = !state.showMutedConds;
   renderDetailKeepScroll();
@@ -3744,6 +3805,7 @@ function selectSiblingModel(targetModelId) {
   state.selectedCap = '';
   state.selectedWarranty = '';
   state.showMutedConds = false;
+  state.selectedChipVariantIdx = 0;
   if (state.recent[0] && SIBLING_SPEC_MAP[state.recent[0].modelId] && SIBLING_SPEC_MAP[targetModelId]) {
     state.recent[0].modelId = targetModelId;
     state.recent[0].cap = '';
