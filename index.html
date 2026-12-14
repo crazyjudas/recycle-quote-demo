@@ -3551,19 +3551,6 @@ function renderModelDetail() {
   })();
   detailBannerIdx = 0;
 
-  // Partition condition rows: keep valid priced / paused / inquiry / expired rows visible; fold pure '暂无报价' rows by default
-  const primaryCells = [];
-  const mutedCells = [];
-  for (const row of cells) {
-    const [, baseVal, st] = row;
-    const isMutedOnly = !state.expired && (st === 1 || (st === 0 && baseVal == null));
-    if (isMutedOnly) mutedCells.push(row);
-    else primaryCells.push(row);
-  }
-  const visibleCells = primaryCells.length
-    ? (state.showMutedConds ? [...primaryCells, ...mutedCells] : primaryCells)
-    : mutedCells;
-
   const renderConditionCell = ([condIdx, baseVal, st]) => {
     const cname = RAW.condNames[condIdx];
     const amt = (st === 0 && baseVal != null && !state.expired) ? calcBookPrice(baseVal, book) : null;
@@ -3686,10 +3673,7 @@ function renderModelDetail() {
           ${compactChipHtml}
         </div>
 
-        <!-- 2. Prominent Warning Remark (Placed BEFORE prices so field buyers never miss board/cover deductions) -->
-        ${remark ? `<div class="detail-remark-box"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
-
-        <!-- 3. Inset Single-Line Price Table Card (Valid tiers first; empty '暂无报价' folded cleanly) -->
+        <!-- 2. Inset Single-Line Price Table Card (All condition tiers shown directly without folding) -->
         <div class="ui-card">
           <div class="detail-quote-hd">
             <div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -3704,14 +3688,12 @@ function renderModelDetail() {
           </div>
 
           <div class="weui-cells">
-            ${visibleCells.length ? visibleCells.map(renderConditionCell).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
+            ${cells.length ? cells.map(renderConditionCell).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
           </div>
-          ${primaryCells.length > 0 && mutedCells.length > 0 ? `
-            <button type="button" class="detail-muted-toggle" onclick="toggleMutedConds()">
-              ${state.showMutedConds ? '收起暂无报价 ⌃' : `展开其余 ${mutedCells.length} 项暂无报价 ⌄`}
-            </button>
-          ` : ''}
         </div>
+
+        <!-- 3. Prominent Warning Remark (Below price table) -->
+        ${remark ? `<div class="detail-remark-box"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
 
         <!-- 4. Compact Disclaimer & Utility Links -->
         <div class="detail-footer-compact">
