@@ -407,38 +407,44 @@
     cursor: pointer; border: none; font-family: inherit;
   }
   .chip-tag-link:active { opacity: 0.7; }
-  .detail-chip-strip {
+  /* Inline Compact Chip Section (Placed right below Specs, above Remark & Prices) */
+  .detail-chip-inline {
+    padding: 9px 14px 11px; border-top: 0.5px solid var(--hairline);
+    background: #FAFDFB;
+  }
+  .detail-chip-inline-hd {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 14px; border-top: 0.5px solid var(--hairline);
-    background: #F8FBF9; cursor: pointer; transition: background-color 0.12s ease;
   }
-  .detail-chip-strip:active { background: var(--brand-tint); }
-  .detail-chip-strip-main {
-    display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;
+  .detail-chip-inline-left {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0;
   }
-  .detail-chip-strip-badge {
-    flex-shrink: 0; padding: 1px 6px; border-radius: 4px;
-    background: var(--brand-tint); color: #058C45;
-    font-size: 11.5px; font-weight: 600; line-height: 1.4;
+  .detail-chip-inline-label {
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-right: 3px; flex-shrink: 0;
   }
-  .detail-chip-strip-txt {
-    font-size: 12.5px; font-weight: 500; color: var(--ink-1);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .detail-chip-inline-pills {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; padding-left: 34px;
   }
-  .detail-chip-strip-act {
-    flex-shrink: 0; font-size: 12px; color: var(--link); font-weight: 500; white-space: nowrap;
+  .detail-chip-inline-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 5px; padding-left: 34px;
   }
-  .detail-chip-card { padding: 11px 14px 12px; transition: box-shadow 0.25s ease; }
-  .detail-chip-card.is-flash { box-shadow: 0 0 0 2px var(--brand); }
-  .detail-chip-hd {
+  .detail-chip-inline-link {
+    font-size: 12px; color: var(--link); text-decoration: none; font-weight: 500; flex-shrink: 0; white-space: nowrap;
+  }
+  .detail-chip-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 5px; border: none;
+    background: rgba(87, 107, 149, 0.09); color: var(--link);
+    font-size: 12px; font-weight: 600; line-height: 1.35;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.12s ease;
+  }
+  .detail-chip-pill:active { opacity: 0.65; }
+  .detail-chip-pill-cpu {
+    background: var(--bg-subtle); color: var(--ink-1); font-weight: 600;
+  }
+  .detail-chip-empty-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 8px;
   }
-  .detail-chip-variant {
-    padding: 8px 10px; border-radius: 8px; background: var(--bg-canvas);
-  }
-  .detail-chip-variant + .detail-chip-variant { margin-top: 7px; }
-  .chip-tag-price { color: var(--price-red); font-weight: 700; margin-left: 3px; font-variant-numeric: tabular-nums; }
   .chip-combo-total {
     margin: 10px 12px 0; padding: 14px; border-radius: var(--r-card);
     background: var(--bg-surface); border: 1px solid var(--brand-border);
@@ -3457,17 +3463,91 @@ function renderModelDetail() {
   const chipVariants = (RAW.modelChipMap && RAW.modelChipMap[String(m[0])]) || [];
   const isPhoneCat = m[1] === 0 || m[1] === 1;
   const showChipSection = chipVariants.length > 0 || isPhoneCat;
-  const chipSummaryText = (() => {
+  const formatCompactChipCap = c => {
+    if (!c) return '';
+    if (c[5] != null && c[6] != null) return `${c[5]}+${c[6] >= 1024 ? '1TB' : c[6] + 'G'}`;
+    if (c[5] != null) return `${c[5]}G`;
+    if (c[6] != null) return c[6] >= 1024 ? '1TB' : `${c[6]}G`;
+    return '';
+  };
+  const compactChipHtml = (() => {
+    if (!showChipSection) return '';
     if (!chipVariants.length) {
-      return /496球|芯片|主板|小标|顶配|盖子/.test(remark)
+      const tip = /496球|芯片|主板|小标|顶配|盖子/.test(remark)
         ? '需核对主板小标与颗粒丝印'
-        : '暂未录入芯片明细 · 可按丝印查价';
+        : '暂未录入芯片明细';
+      return `
+        <div class="detail-chip-inline" id="detailChipSection">
+          <div class="detail-chip-empty-row">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="detail-chip-inline-label">芯片</span>
+              <span style="font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tip)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <a href="javascript:;" class="detail-chip-inline-link" onclick="navigate('quotes', { cat: 5 })">查芯片库</a>
+              <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
+            </div>
+          </div>
+        </div>
+      `;
     }
-    const v0Chips = chipVariants[0][1].map(getChip).filter(Boolean);
-    const cpu0 = v0Chips.find(c => c[3] === 'cpu');
-    const boardNames = Array.from(new Set(chipVariants.map(([, cids]) => deriveBoardTypeFromChips(cids.map(getChip).filter(Boolean)).name)));
-    const memBalls = Array.from(new Set(v0Chips.filter(c => c[3] !== 'cpu').map(c => c[4]).filter(Boolean))).map(x => `${x}球`).join('+');
-    return [cpu0 ? (cpu0[9] || cpu0[2]) : '', boardNames.join('/'), memBalls].filter(Boolean).join(' · ');
+    if (chipVariants.length === 1) {
+      const [, cids] = chipVariants[0];
+      const vChips = cids.map(getChip).filter(Boolean);
+      const cpus = vChips.filter(c => c[3] === 'cpu');
+      const mems = vChips.filter(c => c[3] !== 'cpu');
+      const board = deriveBoardTypeFromChips(vChips);
+      const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(x => `${x}球`).join('+');
+      return `
+        <div class="detail-chip-inline" id="detailChipSection">
+          <div class="detail-chip-inline-hd">
+            <div class="detail-chip-inline-left">
+              <span class="detail-chip-inline-label">芯片</span>
+              <span class="chip-tag chip-tag-brand">${esc(board.name)}</span>
+              ${balls ? `<span class="chip-tag">${esc(balls)}</span>` : ''}
+              ${cpus.map(c => `<button type="button" class="detail-chip-pill detail-chip-pill-cpu" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])}</button>`).join('')}
+            </div>
+            <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
+          </div>
+          ${mems.length ? `
+            <div class="detail-chip-inline-pills">
+              ${mems.map(c => {
+                const sc = formatCompactChipCap(c);
+                return `<button type="button" class="detail-chip-pill" onclick="openChipFocusCard(${c[0]})">${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+    // Multi-batch variant phone (e.g. Pro7 / 畅享9 plus: both 顶配板 & 盖子板 batches)
+    const v0Cpus = chipVariants[0][1].map(getChip).filter(c => c && c[3] === 'cpu');
+    return `
+      <div class="detail-chip-inline" id="detailChipSection">
+        <div class="detail-chip-inline-hd">
+          <div class="detail-chip-inline-left">
+            <span class="detail-chip-inline-label">芯片</span>
+            ${v0Cpus.map(c => `<button type="button" class="detail-chip-pill detail-chip-pill-cpu" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])}</button>`).join('')}
+          </div>
+          <a href="javascript:;" class="detail-chip-inline-link" onclick="openBoardChipGuide()">图解 ›</a>
+        </div>
+        ${chipVariants.map(([vno, cids]) => {
+          const vChips = cids.map(getChip).filter(Boolean);
+          const mems = vChips.filter(c => c[3] !== 'cpu');
+          const board = deriveBoardTypeFromChips(vChips);
+          const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(x => `${x}球`).join('+');
+          return `
+            <div class="detail-chip-inline-row">
+              <span class="chip-tag chip-tag-brand">${esc(board.name)}${balls ? ` ${esc(balls)}` : ''}</span>
+              ${mems.map(c => {
+                const sc = formatCompactChipCap(c);
+                return `<button type="button" class="detail-chip-pill" onclick="openChipFocusCard(${c[0]})">${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</button>`;
+              }).join('')}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
   })();
   detailBannerIdx = 0;
 
@@ -3601,17 +3681,9 @@ function renderModelDetail() {
             </div>
           </div>
 
-          ${showChipSection ? `
-            <div class="detail-chip-strip" role="button" tabindex="0" onclick="${chipVariants.length ? 'scrollToDetailChipCard()' : "navigate('quotes', { cat: 5 })"}">
-              <div class="detail-chip-strip-main">
-                <span class="detail-chip-strip-badge">芯片</span>
-                <span class="detail-chip-strip-txt">${esc(chipSummaryText)}</span>
-              </div>
-              <span class="detail-chip-strip-act">${chipVariants.length ? '芯片详情 ›' : '查芯片库 ›'}</span>
-            </div>
-          ` : ''}
-
           ${specSectionHtml}
+
+          ${compactChipHtml}
         </div>
 
         <!-- 2. Prominent Warning Remark (Placed BEFORE prices so field buyers never miss board/cover deductions) -->
@@ -3641,57 +3713,7 @@ function renderModelDetail() {
           ` : ''}
         </div>
 
-        <!-- 4. Processor & Chip Info Card (Tap any chip pill to view reference tear-down price in dialog; no raw chip prices exposed next to whole-phone quotes) -->
-        ${showChipSection ? `
-          <div class="ui-card detail-chip-card" id="detailChipCard">
-            <div class="detail-chip-hd">
-              <div>
-                <span class="detail-quote-title">处理器与芯片信息</span>
-                ${chipVariants.length ? `<span class="detail-quote-hint">点芯片看参考价</span>` : ''}
-              </div>
-              <a href="javascript:;" style="font-size:13px;color:var(--link);text-decoration:none;flex-shrink:0;" onclick="openBoardChipGuide()">板型图解 ›</a>
-            </div>
-            ${chipVariants.length ? chipVariants.map(([vno, cids, vnote]) => {
-              const vChips = cids.map(getChip).filter(Boolean);
-              const cpus = vChips.filter(c => c[3] === 'cpu');
-              const mems = vChips.filter(c => c[3] !== 'cpu');
-              const board = deriveBoardTypeFromChips(vChips);
-              const balls = Array.from(new Set(mems.map(c => c[4]).filter(Boolean))).map(b => `${b}球`).join(' + ');
-              return `
-                <div class="detail-chip-variant">
-                  ${cpus.length ? `
-                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                      <span style="font-size:12px;color:var(--ink-2);font-weight:500;">CPU</span>
-                      ${cpus.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[9] || c[2])} · ${esc(c[2])}</button>`).join('')}
-                    </div>
-                  ` : ''}
-                  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-                    ${chipVariants.length > 1 ? `<span class="chip-tag">方案${vno}</span>` : ''}
-                    <span class="chip-tag chip-tag-brand">${esc(board.name)}${board.sub ? ` · ${esc(board.sub)}` : ''}</span>
-                    ${balls ? `<span class="chip-tag">${esc(balls)}</span>` : ''}
-                  </div>
-                  ${mems.length ? `
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                      ${mems.map(c => `<button type="button" class="chip-tag chip-tag-link" onclick="openChipFocusCard(${c[0]})">${esc(c[2])} (${esc(c[1])} ${esc(formatChipCap(c))})</button>`).join('')}
-                    </div>
-                  ` : ''}
-                  ${vnote ? `<div style="font-size:12px;color:var(--ink-2);margin-top:5px;">${esc(vnote)}</div>` : ''}
-                </div>
-              `;
-            }).join('') : `
-              <div class="detail-chip-variant" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <div style="font-size:12.5px;color:var(--ink-2);line-height:1.45;">
-                  ${/496球|芯片|主板|小标|顶配|盖子/.test(remark)
-                    ? '本机备注涉及主板/小标核验，收板请核对实际颗粒丝印。'
-                    : '该机型暂未录入芯片明细，收板可直接按主板颗粒丝印查价。'}
-                </div>
-                <button type="button" class="chip-tag chip-tag-link" style="flex-shrink:0;" onclick="navigate('quotes', { cat: 5 })">去芯片库 ›</button>
-              </div>
-            `}
-          </div>
-        ` : ''}
-
-        <!-- 5. Compact Disclaimer & Utility Links -->
+        <!-- 4. Compact Disclaimer & Utility Links -->
         <div class="detail-footer-compact">
           <div class="detail-footer-links">
             <a href="javascript:;" onclick="openDialog('转发机型','转发卡片仅携带机型与推荐码，不带价格信息，好友打开后按其自身权限查价。',[{label:'知道了',primary:true}])">转发机型</a>
