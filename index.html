@@ -4532,8 +4532,6 @@ function renderModelDetail() {
 
   const validVisibleCondSet = new Set(visibleCells.filter(([, baseVal, st]) => !state.expired && st === 0 && baseVal != null).map(([ci]) => ci));
   const activeCondIdx = validVisibleCondSet.has(state.selectedCondIdx) ? state.selectedCondIdx : -1;
-  const activeCondName = activeCondIdx >= 0 ? RAW.condNames[activeCondIdx] : '';
-  const printBtnLabel = activeCondName ? `打印·${activeCondName.length > 5 ? activeCondName.slice(0, 5) : activeCondName}` : '打印标签';
 
   const renderConditionCell = ([condIdx, baseVal, st]) => {
     const cname = RAW.condNames[condIdx];
@@ -4698,7 +4696,7 @@ function renderModelDetail() {
 
       <div class="detail-opr-bar">
         <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-back" onclick="goBack()">返回</a>
-        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]}, ${activeCondIdx})">${SVG.printer}<span>${esc(printBtnLabel)}</span></a>
+        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]}, ${activeCondIdx})">${SVG.printer}<span>打印</span></a>
         <a href="javascript:;" class="ui-btn ui-btn-primary ui-btn-next" onclick="startNextPhone()">下一台</a>
       </div>
     </div>
