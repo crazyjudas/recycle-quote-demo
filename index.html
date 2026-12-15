@@ -4230,10 +4230,21 @@ function render() {
   renderConsole();
 }
 
-if (typeof location !== 'undefined' && typeof document !== 'undefined' && document.body && /[?&]debug=1(?:&|$)/.test(location.search || '')) {
-  document.body.classList.add('show-debug');
+if (typeof location !== 'undefined' && typeof document !== 'undefined' && location.search) {
+  const sp = new URLSearchParams(location.search);
+  if (document.body && sp.get('debug') === '1') {
+    document.body.classList.add('show-debug');
+  }
+  const reqId = Number(sp.get('modelId'));
+  if (reqId && RAW.models.some(m => m[0] === reqId)) {
+    state.historyStack = ['index'];
+    navigate('model-detail', { modelId: reqId, skipRecent: true });
+  } else {
+    render();
+  }
+} else {
+  render();
 }
-render();
 </script>
 </body>
 </html>
