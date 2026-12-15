@@ -946,6 +946,10 @@
     margin-top: 3px; font-size: 11px; color: #333333; line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .thermal-chip-pick {
+    margin-top: 3px; font-size: 11px; font-weight: 600; color: #111111; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .thermal-barcode-wrap {
     margin-top: 6px; padding-top: 5px; border-top: 0.5px solid rgba(0, 0, 0, 0.14);
     text-align: center;
@@ -2455,6 +2459,63 @@ function resolveDefaultModelSpec(m, preferredCap = '', preferredWarranty = '') {
   return { dims, cap, warranty, sku: dims.skuMap.get(`${cap}||${warranty}`) || m[7][0] };
 }
 
+function parseSpecRamRom(specStr) {
+  const s = String(specStr || '').trim();
+  if (!s || s === '通用') return { ram: null, rom: null };
+  const rr = s.match(/(\d+)\s*\+\s*(\d+(?:\.\d+)?)\s*(tb|t|gb|g)?/i);
+  if (rr) {
+    const ram = parseFloat(rr[1]);
+    const u = (rr[3] || '').toLowerCase();
+    const num = parseFloat(rr[2]);
+    const rom = (u === 'tb' || u === 't' || num <= 4) ? Math.round(num * 1024) : Math.round(num);
+    return { ram, rom };
+  }
+  const ro = s.match(/(\d+(?:\.\d+)?)\s*(tb|t|gb|g)/i);
+  if (ro) {
+    const u = (ro[2] || '').toLowerCase();
+    const num = parseFloat(ro[1]);
+    const rom = (u === 'tb' || u === 't') ? Math.round(num * 1024) : Math.round(num);
+    return { ram: null, rom };
+  }
+  return { ram: null, rom: null };
+}
+
+function getVariantChipGroupsForSpec(vChips, specLabel) {
+  const cap = parseSpecRamRom(specLabel);
+  const cpus = vChips.filter(c => c[3] === 'cpu');
+  let rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
+  let roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
+  let combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+  if (cap.ram != null && rams.length > 1) {
+    const matched = rams.filter(c => c[5] === cap.ram);
+    if (matched.length) rams = matched;
+  }
+  if (cap.rom != null && roms.length > 1) {
+    const matched = roms.filter(c => c[6] === cap.rom);
+    if (matched.length) roms = matched;
+  }
+  if ((cap.ram != null || cap.rom != null) && combos.length > 1) {
+    const matched = combos.filter(c =>
+      (cap.ram == null || c[5] === cap.ram) &&
+      (cap.rom == null || c[6] === cap.rom)
+    );
+    if (matched.length) combos = matched;
+  }
+  return { cpus, rams, roms, combos };
+}
+
+function getBoardVariantLabel(variantTuple) {
+  const [vno, cids, vnote] = variantTuple;
+  const bName = deriveBoardTypeFromChips(cids.map(getChip).filter(Boolean)).name;
+  return (vnote && vnote.length <= 12) ? vnote : `${bName} ${vno}`;
+}
+
+function formatPrintChipOption(c, list) {
+  const dupVendor = list.filter(x => x[1] === c[1]).length > 1;
+  const codeShort = c[2].length <= 10 ? c[2] : c[2].slice(0, 8);
+  return dupVendor || c[2].length <= 8 ? `${c[1]} ${codeShort}` : `${c[1]} · ${codeShort}`;
+}
+
 function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
   const m = getModel(modelId);
   const fromDetail = state.page === 'model-detail' && state.detailModelId === modelId;
@@ -2469,6 +2530,9 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
     cap: spec.cap,
     warranty: spec.warranty,
     chipVariantIdx: fromDetail ? (state.selectedChipVariantIdx || 0) : 0,
+    selectedRamId: 0,
+    selectedRomId: 0,
+    selectedComboId: 0,
     condIdx: defaultCondIdx,
     includeChip: true,
     includePrice: false,
@@ -2477,7 +2541,7 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
     barcode: makeStickerCode(modelId),
     showScanner: false,
   };
-  renderPrintBarcodeDialog();
+  renderPrintBarcodeDialog(false);
 }
 
 function selectPrintCap(cap) {
@@ -2488,7 +2552,19 @@ function selectPrintCap(cap) {
   const keepCond = state.printDraft.condIdx === -1 || validCells.some(c => c[0] === state.printDraft.condIdx);
   state.printDraft.cap = spec.cap;
   state.printDraft.warranty = spec.warranty;
+  state.printDraft.selectedRamId = 0;
+  state.printDraft.selectedRomId = 0;
+  state.printDraft.selectedComboId = 0;
   if (!keepCond) state.printDraft.condIdx = validCells.length ? validCells[0][0] : -1;
+  renderPrintBarcodeDialog();
+}
+
+function selectPrintBoard(vIdx) {
+  if (!state.printDraft) return;
+  state.printDraft.chipVariantIdx = vIdx;
+  state.printDraft.selectedRamId = 0;
+  state.printDraft.selectedRomId = 0;
+  state.printDraft.selectedComboId = 0;
   renderPrintBarcodeDialog();
 }
 
@@ -2532,9 +2608,11 @@ function executeBluetoothPrint() {
   showToptips(`已通过蓝牙发送至 ${p.name}（${d.copies} 张 · ${printedCode}）`, 'success');
 }
 
-function renderPrintBarcodeDialog() {
+function renderPrintBarcodeDialog(keepScroll = true) {
   const d = state.printDraft;
   if (!d) return;
+  const hbPrev = document.getElementById('halfBody');
+  const prevScroll = (keepScroll && hbPrev) ? hbPrev.scrollTop : 0;
   const m = getModel(d.modelId);
   const dims = parseModelDimensions(m);
   const book = getActiveBook();
@@ -2546,19 +2624,70 @@ function renderPrintBarcodeDialog() {
   const condName = chosenCell ? RAW.condNames[chosenCell[0]] : '';
   const priceAmt = (chosenCell && book && !state.expired) ? calcBookPrice(chosenCell[1], book) : null;
 
-  // Derive concise board/CPU tag for label if enabled
+  // Derive board, CPU & optional user-selected mixed chip brand(s) for thermal sticker
   const chipVariants = (RAW.modelChipMap && RAW.modelChipMap[String(m[0])]) || [];
+  const vIdx = chipVariants.length ? Math.min(d.chipVariantIdx || 0, chipVariants.length - 1) : 0;
+  const activeVariant = chipVariants.length ? chipVariants[vIdx] : null;
+  const vChips = activeVariant ? activeVariant[1].map(getChip).filter(Boolean) : [];
+  const siblingGrpForPrint = !dims.hasSpec ? SIBLING_SPEC_MAP[m[0]] : null;
+  const printSpecForChip = dims.hasSpec ? d.cap : (siblingGrpForPrint ? siblingGrpForPrint.currentSpec : '');
+  const chipGroups = getVariantChipGroupsForSpec(vChips, printSpecForChip);
+  const chosenRam = chipGroups.rams.find(c => c[0] === d.selectedRamId) || null;
+  const chosenRom = chipGroups.roms.find(c => c[0] === d.selectedRomId) || null;
+  const chosenCombo = chipGroups.combos.find(c => c[0] === d.selectedComboId) || null;
+
   let chipShort = '';
-  if (d.includeChip && chipVariants.length) {
-    const vIdx = Math.min(d.chipVariantIdx || 0, chipVariants.length - 1);
-    const vChips = chipVariants[vIdx][1].map(getChip).filter(Boolean);
-    const bName = deriveBoardTypeFromChips(vChips).name;
-    const cpu = vChips.find(c => c[3] === 'cpu');
-    chipShort = [bName, cpu ? (cpu[9] || cpu[2]).replace(/^Apple\s+/i, '') : ''].filter(Boolean).join(' · ');
+  let chipPickLine = '';
+  if (d.includeChip && activeVariant) {
+    const bLabel = chipVariants.length > 1 ? getBoardVariantLabel(activeVariant) : deriveBoardTypeFromChips(vChips).name;
+    const cpu = chipGroups.cpus[0];
+    chipShort = [bLabel, cpu ? (cpu[9] || cpu[2]).replace(/^Apple\s+/i, '') : ''].filter(Boolean).join(' · ');
+    const pickedParts = [];
+    if (chosenCombo) {
+      const code = chosenCombo[2].length <= 10 ? chosenCombo[2] : chosenCombo[2].slice(0, 10);
+      pickedParts.push(`合封:${chosenCombo[1]} ${code}`);
+    } else {
+      if (chosenRam) pickedParts.push(`运存:${chosenRam[1]}`);
+      if (chosenRom) {
+        const romCode = chosenRom[2].length <= 10 ? chosenRom[2] : chosenRom[2].slice(0, 10);
+        pickedParts.push(chosenRam ? `闪存:${chosenRom[1]}` : `闪存:${chosenRom[1]} ${romCode}`);
+      }
+    }
+    if (pickedParts.length) chipPickLine = pickedParts.join(' · ');
   }
   const specLabel = [d.cap && d.cap !== '通用' ? d.cap : '', d.warranty].filter(Boolean).join(' ');
   const midLeft = [condName, chipShort].filter(Boolean).join(' | ') || '待检核';
   const todayStr = fmtLocalDate(new Date()).slice(5);
+
+  const chipPickerHtml = (d.includeChip && activeVariant && (chipVariants.length > 1 || chipGroups.rams.length > 1 || chipGroups.roms.length > 1 || chipGroups.combos.length > 1)) ? `
+    ${chipVariants.length > 1 ? `
+      <div class="print-sec-label"><span>贴纸标注板子</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${chipVariants.map((vt, i) => `<button type="button" class="chip chip-sm ${i === vIdx ? 'is-selected' : ''}" onclick="selectPrintBoard(${i})">${esc(getBoardVariantLabel(vt))}</button>`).join('')}
+      </div>
+    ` : ''}
+    ${chipGroups.combos.length > 1 ? `
+      <div class="print-sec-label"><span>合封芯片品牌（混用可选）</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="chip chip-sm ${!chosenCombo ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:0})">不标品牌</button>
+        ${chipGroups.combos.map(c => `<button type="button" class="chip chip-sm ${chosenCombo && chosenCombo[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.combos))}</button>`).join('')}
+      </div>
+    ` : ''}
+    ${chipGroups.rams.length > 1 ? `
+      <div class="print-sec-label"><span>运存品牌（混用可选）</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="chip chip-sm ${!chosenRam ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:0})">不标品牌</button>
+        ${chipGroups.rams.map(c => `<button type="button" class="chip chip-sm ${chosenRam && chosenRam[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.rams))}</button>`).join('')}
+      </div>
+    ` : ''}
+    ${chipGroups.roms.length > 1 ? `
+      <div class="print-sec-label"><span>闪存品牌（混用可选）</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="chip chip-sm ${!chosenRom ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:0})">不标品牌</button>
+        ${chipGroups.roms.map(c => `<button type="button" class="chip chip-sm ${chosenRom && chosenRom[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.roms))}</button>`).join('')}
+      </div>
+    ` : ''}
+  ` : '';
 
   const btHtml = d.showScanner ? `
     <div style="margin-top:10px;border:0.5px solid var(--hairline-strong);border-radius:10px;overflow:hidden;background:var(--bg-surface);">
@@ -2607,6 +2736,7 @@ function renderPrintBarcodeDialog() {
           <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(midLeft)}</span>
           ${d.includePrice && priceAmt != null ? `<span class="thermal-price">¥${priceAmt}</span>` : ''}
         </div>
+        ${chipPickLine ? `<div class="thermal-chip-pick">${esc(chipPickLine)}</div>` : ''}
         ${d.customNote ? `<div class="thermal-note">注：${esc(d.customNote)}</div>` : ''}
         <div class="thermal-barcode-wrap">
           ${generateBarcodeSvg(d.barcode)}
@@ -2639,6 +2769,7 @@ function renderPrintBarcodeDialog() {
         ${validCells.map(([ci]) => `<button type="button" class="chip chip-sm ${d.condIdx === ci ? 'is-selected' : ''}" onclick="updatePrintDraft({condIdx:${ci}})">${esc(RAW.condNames[ci])}</button>`).join('')}
       </div>
     ` : ''}
+    ${chipPickerHtml}
 
     <div style="margin-top:8px;">
       ${chipVariants.length ? `
@@ -2671,6 +2802,8 @@ function renderPrintBarcodeDialog() {
       </button>
     </div>
   `);
+  const hbNext = document.getElementById('halfBody');
+  if (hbNext) hbNext.scrollTop = prevScroll;
 }
 
 function openConditionGuide(modelId) {
