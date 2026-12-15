@@ -552,9 +552,17 @@
   .quotes-right-sticky { position: sticky; top: 0; z-index: 8; background: var(--bg-surface); border-bottom: 0.5px solid var(--hairline); }
   .quotes-inbrand-bar { padding: 8px 12px; }
   .series-bar-inline {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-    padding: 0 12px 9px; background: var(--bg-surface);
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 0 9px 12px; background: var(--bg-surface);
+    min-width: 0;
   }
+  .series-scroll-track {
+    display: flex; align-items: center; gap: 6px;
+    flex: 1; min-width: 0; overflow-x: auto; flex-wrap: nowrap;
+    padding-right: 12px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .series-scroll-track::-webkit-scrollbar { display: none; }
   .h-scroll-bar {
     display: flex; align-items: center; gap: 6px; overflow-x: auto;
     padding: 8px 12px; background: var(--bg-surface);
@@ -1390,6 +1398,7 @@ const state = {
   scrollPositions: {},
   quotesRightScroll: 0,
   brandRailScroll: 0,
+  seriesBarScroll: 0,
   offline: false,
   expired: false,
   priceOffset: 0,
@@ -2557,7 +2566,9 @@ function renderChipCatalogBody() {
           </div>
           <div class="series-bar-inline">
             <button type="button" class="chip chip-sm ${state.chipCapFilter === '' ? 'active' : ''}" onclick="state.chipCapFilter='';render()">全部</button>
-            ${caps.slice(0, 5).map(cap => `<button type="button" class="chip chip-sm ${state.chipCapFilter === cap ? 'active' : ''}" onclick="state.chipCapFilter='${esc(cap)}';render()">${esc(cap)}</button>`).join('')}
+            <div class="series-scroll-track">
+              ${caps.map(cap => `<button type="button" class="chip chip-sm ${state.chipCapFilter === cap ? 'active' : ''}" onclick="state.chipCapFilter='${esc(cap)}';render()">${esc(cap)}</button>`).join('')}
+            </div>
           </div>
         </div>
         <div style="flex:1;">
@@ -2671,11 +2682,7 @@ function renderQuotes() {
     list = searchAllModels(kw, state.quotesBrandIdx).map(x => x.m).filter(m => m[1] === state.quotesCat);
   }
   const sliced = list.slice(0, state.quotesPageSize);
-  const hasMoreSeries = seriesArr.length > 3;
-  const visibleSeries = hasMoreSeries ? seriesArr.slice(0, 2) : seriesArr;
-  if (hasMoreSeries && state.quotesSeries && !visibleSeries.some(([s]) => s === state.quotesSeries)) {
-    visibleSeries.unshift([state.quotesSeries, (seriesMap.get(state.quotesSeries) || []).length]);
-  }
+  const hasMoreSeries = seriesArr.length > 2;
   window._openCurrentSeriesDialog = () => openAllSeriesDialog(activeBrand.name, JSON.stringify(seriesArr.map(([s, l]) => [s, l.length])));
 
   return `
@@ -2693,7 +2700,7 @@ function renderQuotes() {
           ${availBrandIndices.map(bIdx => {
             const b = getBrandObj(bIdx);
             return `
-              <button type="button" class="brand-rail-item ${state.quotesBrandIdx === bIdx ? 'active' : ''}" onclick="state.quotesBrandIdx=${bIdx};state.quotesSeries='';state.inBrandFilter='';state.quotesPageSize=35;state.quotesRightScroll=0;render()">
+              <button type="button" class="brand-rail-item ${state.quotesBrandIdx === bIdx ? 'active' : ''}" onclick="state.quotesBrandIdx=${bIdx};state.quotesSeries='';state.inBrandFilter='';state.quotesPageSize=35;state.quotesRightScroll=0;state.seriesBarScroll=0;render()">
                 ${renderBrandLogo(b, 'sm')}
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name)}</span>
               </button>
@@ -2716,9 +2723,11 @@ function renderQuotes() {
                   ? `<button type="button" class="series-dropdown-btn ${state.quotesSeries === '' ? 'active' : ''}" aria-haspopup="listbox" onclick="window._openCurrentSeriesDialog()"><span>全部</span><span class="series-dd-count">${seriesArr.length}</span><span class="series-dd-div" aria-hidden="true"></span><span class="series-dd-ico" aria-hidden="true">${SVG.chevronDown}</span></button>`
                   : `<button type="button" class="chip chip-sm ${state.quotesSeries === '' ? 'active' : ''}" onclick="state.quotesSeries='';state.quotesPageSize=35;state.quotesRightScroll=0;render()">全部</button>`
                 }
-                ${visibleSeries.map(([sname]) => `
-                  <button type="button" class="chip chip-sm ${state.quotesSeries === sname ? 'active' : ''}" onclick="state.quotesSeries='${esc(sname)}';state.quotesPageSize=35;state.quotesRightScroll=0;render()">${esc(sname.replace(/系列$/, ''))}</button>
-                `).join('')}
+                <div class="series-scroll-track" id="seriesScrollTrack" onscroll="state.seriesBarScroll=this.scrollLeft">
+                  ${seriesArr.map(([sname]) => `
+                    <button type="button" class="chip chip-sm ${state.quotesSeries === sname ? 'active' : ''}" onclick="state.quotesSeries='${esc(sname)}';state.quotesPageSize=35;state.quotesRightScroll=0;render()">${esc(sname.replace(/系列$/, ''))}</button>
+                  `).join('')}
+                </div>
               </div>
             ` : ''}
           </div>
@@ -4218,8 +4227,10 @@ function render() {
   if (state.page === 'quotes') {
     const qr = document.getElementById('quotesRightScroll');
     const br = document.getElementById('brandRail');
+    const st = document.getElementById('seriesScrollTrack');
     if (qr) qr.scrollTop = state.quotesRightScroll;
     if (br) br.scrollTop = state.brandRailScroll;
+    if (st) st.scrollLeft = state.seriesBarScroll;
   }
   if (state.focusCard) renderFocusCard();
   if (state.page === 'search' && state.shouldFocusSearch) {
