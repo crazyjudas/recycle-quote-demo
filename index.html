@@ -911,53 +911,59 @@
   .detail-opr-bar .ui-btn-print { flex: 1; gap: 5px; padding: 10px 10px; }
   .detail-opr-bar .ui-btn-next { flex: 1.15; padding: 10px 10px; }
 
-  /* Bluetooth Thermal Barcode Label Print Dialog (Compact Single-Screen Layout) */
+  /* Bluetooth Thermal Marking Label Print Dialog (Text-Only High-Contrast Sticker, Single-Screen) */
   .label-preview-stage {
-    background: var(--bg-canvas); border-radius: 10px; padding: 8px 10px 7px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: var(--bg-canvas); border-radius: 10px; padding: 9px 10px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
   .thermal-sticker {
-    width: 100%; max-width: 262px; background: #FFFFFF;
+    width: 100%; max-width: 266px; background: #FFFFFF;
     border-radius: 7px; border: 1px dashed rgba(0, 0, 0, 0.24);
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
-    padding: 7px 10px 6px; box-sizing: border-box; color: #111111;
+    padding: 9px 11px 7px; box-sizing: border-box; color: #111111;
   }
-  .thermal-sticker.size-50 { max-width: 294px; }
+  .thermal-sticker.size-50 { max-width: 298px; }
   .thermal-top {
     display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
   }
   .thermal-model {
-    font-size: 13.5px; font-weight: 700; color: #111111; line-height: 1.25;
+    font-size: 15.5px; font-weight: 700; color: #111111; line-height: 1.25;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-spec {
-    font-size: 11.5px; font-weight: 700; color: #111111; flex-shrink: 0;
-    border: 1px solid #111111; border-radius: 3px; padding: 0 4px; line-height: 1.3;
+    font-size: 12px; font-weight: 700; color: #111111; flex-shrink: 0;
+    border: 1.2px solid #111111; border-radius: 3px; padding: 0 5px; line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
-  .thermal-mid {
+  .thermal-cond-row {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    margin-top: 3px; font-size: 11px; color: #333333; line-height: 1.3;
+    margin-top: 5px;
+  }
+  .thermal-cond-badge {
+    font-size: 13.5px; font-weight: 700; color: #111111; line-height: 1.3;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-price {
-    font-size: 12.5px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; flex-shrink: 0;
+    font-size: 14px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; flex-shrink: 0;
   }
-  .thermal-note {
-    margin-top: 2px; font-size: 10.5px; color: #333333; line-height: 1.25;
+  .thermal-mid {
+    margin-top: 4px; font-size: 11.5px; color: #222222; line-height: 1.35;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .thermal-chip-pick {
-    margin-top: 2px; font-size: 11px; font-weight: 600; color: #111111; line-height: 1.25;
+    margin-top: 2px; font-size: 12px; font-weight: 700; color: #111111; line-height: 1.35;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .thermal-barcode-wrap {
-    margin-top: 5px; padding-top: 4px; border-top: 0.5px solid rgba(0, 0, 0, 0.14);
-    text-align: center;
+  .thermal-foot {
+    margin-top: 6px; padding-top: 5px; border-top: 0.5px solid rgba(0, 0, 0, 0.16);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; color: #333333; line-height: 1.3;
   }
-  .thermal-barcode-meta {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 10px; color: #444444; margin-top: 1px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  .thermal-note {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .thermal-date {
+    flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #444444;
   }
   .bt-printer-bar {
     margin-top: 8px; padding: 7px 10px; border-radius: 9px;
@@ -1374,7 +1380,7 @@ const SVG = {
   tabHome: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z"/><path d="M9.5 20.5V14h5v6.5"/></svg>`,
   tabQuotes: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5"/></svg>`,
   tabMine: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.5-3.2 4-4.5 7-4.5s5.5 1.3 7 4.5"/></svg>`,
-  barcode: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M17 6v12M20 6v12"/></svg>`,
+  printer: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>`,
   bluetooth: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>`,
 };
 
@@ -2431,56 +2437,19 @@ function renderFocusCard() {
     ${remark ? `<div class="detail-remark-box" style="margin:10px 0 0;"><span class="detail-remark-tag">备注</span><span>${esc(remark)}</span></div>` : ''}
     ${!isInquiry ? `
       <div style="margin-top:12px;">
-        <button type="button" class="ui-btn ui-btn-secondary ui-btn-block" style="gap:6px;" onclick="openPrintBarcodeDialog(${m[0]}, ${condIdx})">${SVG.barcode}<span>打印此档条码贴纸</span></button>
+        <button type="button" class="ui-btn ui-btn-secondary ui-btn-block" style="gap:6px;" onclick="openPrintBarcodeDialog(${m[0]}, ${condIdx})">${SVG.printer}<span>打印此档标记贴纸</span></button>
       </div>
     ` : ''}
     <p style="text-align:center;font-size:12px;color:rgba(0,0,0,0.45);margin:12px 0 2px;">价格仅供现场回收参考，请结合机器实际情况判断。</p>
   `, true);
 }
 
-/* ==================== BLUETOOTH THERMAL BARCODE PRINTER ==================== */
+/* ==================== BLUETOOTH THERMAL MARKING LABEL PRINTER ==================== */
 const DEMO_BT_PRINTERS = [
   { id: 'BT-NIIMBOT-B21', name: '精臣 B21-8F3A', proto: 'TSPL', width: '40×30mm', rssi: '-46 dBm' },
   { id: 'BT-GPRINT-M322', name: '佳博 GP-M322', proto: 'TSPL/ESC', width: '50×30mm', rssi: '-58 dBm' },
   { id: 'BT-HPRT-A300',   name: '汉印 HM-A300', proto: 'CPCL', width: '40×30mm', rssi: '-64 dBm' },
 ];
-
-function generateBarcodeSvg(code) {
-  // Deterministic high-contrast Code128-style vector barcode bars for crisp thermal label preview
-  const str = String(code || 'RC000000');
-  const bars = [];
-  let x = 4;
-  const addPattern = widths => {
-    widths.forEach((w, idx) => {
-      if (idx % 2 === 0) bars.push(`<rect x="${x}" y="0" width="${w}" height="34" fill="#111111"/>`);
-      x += w;
-    });
-  };
-  addPattern([2, 1, 1, 2, 1, 3]); // Start B guard
-  for (let i = 0; i < str.length; i++) {
-    const ch = str.charCodeAt(i);
-    const w1 = 1 + (ch % 3);
-    const s1 = 1 + ((ch >> 2) % 2);
-    const w2 = 1 + ((ch >> 3) % 3);
-    const s2 = 1 + ((ch >> 4) % 2);
-    const w3 = 1 + ((ch + i) % 2);
-    const s3 = 1;
-    addPattern([w1, s1, w2, s2, w3, s3]);
-  }
-  addPattern([2, 1, 3, 1, 1, 2]); // Stop guard
-  const totalW = x + 4;
-  return `<svg width="100%" height="28" viewBox="0 0 ${totalW} 34" preserveAspectRatio="none" aria-label="条形码 ${esc(str)}">${bars.join('')}</svg>`;
-}
-
-function makeStickerCode(modelId) {
-  const now = new Date();
-  const yy = String(now.getFullYear()).slice(2);
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mid = String(modelId).padStart(4, '0');
-  const seq = String(state.printSeq).padStart(2, '0');
-  return `RC${yy}${mm}${dd}${mid}${seq}`;
-}
 
 function resolveDefaultModelSpec(m, preferredCap = '', preferredWarranty = '') {
   const dims = parseModelDimensions(m);
@@ -2578,7 +2547,6 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
     includePrice: false,
     customNote: '',
     copies: 1,
-    barcode: makeStickerCode(modelId),
     showScanner: false,
   };
   renderPrintBarcodeDialog(false);
@@ -2643,9 +2611,8 @@ function executeBluetoothPrint() {
   const d = state.printDraft;
   const p = state.btPrinter;
   state.printSeq += 1;
-  const printedCode = d.barcode;
   closeHalfDialog();
-  showToptips(`已通过蓝牙发送至 ${p.name}（${d.copies} 张 · ${printedCode}）`, 'success');
+  showToptips(`已通过蓝牙发送至 ${p.name}（${d.copies} 张）`, 'success');
 }
 
 function renderPrintBarcodeDialog(keepScroll = true) {
@@ -2696,7 +2663,8 @@ function renderPrintBarcodeDialog(keepScroll = true) {
     if (pickedParts.length) chipPickLine = pickedParts.join(' · ');
   }
   const specLabel = [d.cap && d.cap !== '通用' ? d.cap : '', d.warranty].filter(Boolean).join(' ');
-  const midLeft = [condName, chipShort].filter(Boolean).join(' | ') || '待检核';
+  const modelCode = m[5] && m[5].length ? stripInvisible(m[5][0]).split('/')[0].trim() : '';
+  const footLeft = d.customNote ? `注：${d.customNote}` : (modelCode ? `型号 ${modelCode}` : getBrandObj(m[2]).name);
   const todayStr = fmtLocalDate(new Date()).slice(5);
 
   const chipPickerHtml = (d.includeChip && activeVariant && (chipVariants.length > 1 || chipGroups.rams.length > 1 || chipGroups.roms.length > 1 || chipGroups.combos.length > 1)) ? `
@@ -2797,26 +2765,25 @@ function renderPrintBarcodeDialog(keepScroll = true) {
     ` : ''}
   `;
 
-  openHalfDialog('蓝牙打印条码贴纸', `
-    <!-- 1. Compact Real-Time Thermal Sticker Preview -->
+  openHalfDialog('蓝牙打印标记贴纸', `
+    <!-- 1. Compact High-Contrast Text-Only Thermal Sticker Preview (No Barcode) -->
     <div class="label-preview-stage">
       <div class="thermal-sticker ${state.btLabelSize === '50x30' ? 'size-50' : ''}">
         <div class="thermal-top">
           <span class="thermal-model">${esc(m[4])}</span>
           ${specLabel ? `<span class="thermal-spec">${esc(specLabel)}</span>` : ''}
         </div>
-        <div class="thermal-mid">
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(midLeft)}</span>
-          ${d.includePrice && priceAmt != null ? `<span class="thermal-price">¥${priceAmt}</span>` : ''}
-        </div>
-        ${chipPickLine ? `<div class="thermal-chip-pick">${esc(chipPickLine)}</div>` : ''}
-        ${d.customNote ? `<div class="thermal-note">注：${esc(d.customNote)}</div>` : ''}
-        <div class="thermal-barcode-wrap">
-          ${generateBarcodeSvg(d.barcode)}
-          <div class="thermal-barcode-meta">
-            <span>${esc(d.barcode)}</span>
-            <span>${esc(todayStr)}</span>
+        ${(condName || (d.includePrice && priceAmt != null)) ? `
+          <div class="thermal-cond-row">
+            <span class="thermal-cond-badge">${esc(condName || '待检核')}</span>
+            ${d.includePrice && priceAmt != null ? `<span class="thermal-price">¥${priceAmt}</span>` : ''}
           </div>
+        ` : ''}
+        ${chipShort ? `<div class="thermal-mid">${esc(chipShort)}</div>` : ''}
+        ${chipPickLine ? `<div class="thermal-chip-pick">${esc(chipPickLine)}</div>` : ''}
+        <div class="thermal-foot">
+          <span class="thermal-note">${esc(footLeft)}</span>
+          <span class="thermal-date">${esc(todayStr)}</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);">
@@ -2852,7 +2819,7 @@ function renderPrintBarcodeDialog(keepScroll = true) {
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${state.btPrinter ? `<button type="button" class="ui-btn ui-btn-secondary" style="flex:0 0 auto;min-height:42px;padding:8px 14px;" onclick="disconnectBluetoothPrinter()">断开</button>` : ''}
       <button type="button" class="ui-btn ui-btn-primary" style="flex:1;min-height:42px;padding:8px 12px;gap:6px;" onclick="executeBluetoothPrint()">
-        ${SVG.barcode}<span>${state.btPrinter ? `蓝牙打印（${d.copies} 张）` : '选择蓝牙打印机并打印'}</span>
+        ${SVG.printer}<span>${state.btPrinter ? `蓝牙打印（${d.copies} 张）` : '选择蓝牙打印机并打印'}</span>
       </button>
     </div>
   `);
@@ -4497,7 +4464,7 @@ function renderModelDetail() {
   const validVisibleCondSet = new Set(visibleCells.filter(([, baseVal, st]) => !state.expired && st === 0 && baseVal != null).map(([ci]) => ci));
   const activeCondIdx = validVisibleCondSet.has(state.selectedCondIdx) ? state.selectedCondIdx : -1;
   const activeCondName = activeCondIdx >= 0 ? RAW.condNames[activeCondIdx] : '';
-  const printBtnLabel = activeCondName ? `打印·${activeCondName.length > 5 ? activeCondName.slice(0, 5) : activeCondName}` : '打印条码';
+  const printBtnLabel = activeCondName ? `打印·${activeCondName.length > 5 ? activeCondName.slice(0, 5) : activeCondName}` : '打印标签';
 
   const renderConditionCell = ([condIdx, baseVal, st]) => {
     const cname = RAW.condNames[condIdx];
@@ -4662,7 +4629,7 @@ function renderModelDetail() {
 
       <div class="detail-opr-bar">
         <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-back" onclick="goBack()">返回</a>
-        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]}, ${activeCondIdx})">${SVG.barcode}<span>${esc(printBtnLabel)}</span></a>
+        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]}, ${activeCondIdx})">${SVG.printer}<span>${esc(printBtnLabel)}</span></a>
         <a href="javascript:;" class="ui-btn ui-btn-primary ui-btn-next" onclick="startNextPhone()">下一台</a>
       </div>
     </div>
