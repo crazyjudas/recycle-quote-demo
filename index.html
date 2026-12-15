@@ -3582,8 +3582,8 @@ function renderModelDetail() {
     if (!showChipSection) return '';
     if (!chipVariants.length) {
       const tip = /496球|芯片|主板|小标|顶配|盖子/.test(remark)
-        ? '需核对主板小标与颗粒丝印'
-        : '暂未录入芯片明细';
+        ? '暂无资料（请核对主板小标与丝印）'
+        : '暂无资料';
       return `
         <div class="detail-chip-inline" id="detailChipSection">
           <div class="detail-chip-empty-row">
