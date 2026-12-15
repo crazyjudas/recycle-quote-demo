@@ -548,27 +548,81 @@
     content: ""; position: absolute; left: 0; top: 13px; bottom: 13px;
     width: 3px; background: var(--brand); border-radius: 0 3px 3px 0;
   }
-  .quotes-right { flex: 1; background: var(--bg-surface); overflow-y: auto; display: flex; flex-direction: column; min-width: 0; }
-  .quotes-right-sticky { position: sticky; top: 0; z-index: 8; background: var(--bg-surface); border-bottom: 0.5px solid var(--hairline); }
+  .quotes-right { flex: 1; background: var(--bg-surface); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .quotes-right-sticky { flex-shrink: 0; width: 100%; max-width: 100%; z-index: 8; background: var(--bg-surface); border-bottom: 0.5px solid var(--hairline); }
+  .quotes-list-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .quotes-inbrand-bar { padding: 8px 12px; }
   .series-bar-inline {
     display: flex; align-items: center; gap: 6px;
     padding: 0 0 9px 12px; background: var(--bg-surface);
-    min-width: 0;
+    min-width: 0; position: relative;
   }
   .series-scroll-track {
     display: flex; align-items: center; gap: 6px;
-    flex: 1; min-width: 0; overflow-x: auto; flex-wrap: nowrap;
-    padding-right: 12px;
+    flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap;
+    padding-right: 18px;
+    touch-action: pan-x; overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    cursor: grab; user-select: none; -webkit-user-select: none;
   }
+  .series-scroll-track.is-dragging { cursor: grabbing; }
   .series-scroll-track::-webkit-scrollbar { display: none; }
   .h-scroll-bar {
-    display: flex; align-items: center; gap: 6px; overflow-x: auto;
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden;
     padding: 8px 12px; background: var(--bg-surface);
     border-bottom: 0.5px solid var(--hairline);
+    touch-action: pan-x; overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    cursor: grab; user-select: none;
   }
   .h-scroll-bar::-webkit-scrollbar { display: none; }
+
+  /* Invite-Only Gate Screen */
+  .gate-wrap {
+    min-height: 100%; background: var(--bg-canvas);
+    padding: 28px 16px 32px; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .gate-card {
+    background: var(--bg-surface); border-radius: 16px;
+    padding: 24px 18px 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+  .gate-ico {
+    width: 54px; height: 54px; border-radius: 15px; margin: 0 auto 14px;
+    background: var(--brand-tint); color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gate-ico.is-expired { background: #FFF8E6; color: #D97706; }
+  .gate-title { font-size: 19px; font-weight: 700; color: var(--ink-1); text-align: center; margin: 0; }
+  .gate-desc { font-size: 13px; color: var(--ink-2); text-align: center; line-height: 1.55; margin: 7px 0 18px; }
+  .gate-input-box {
+    position: relative; display: flex; align-items: center;
+  }
+  .gate-input {
+    width: 100%; height: 46px; padding: 0 36px 0 14px; box-sizing: border-box;
+    border-radius: 10px; border: 1px solid var(--hairline-strong);
+    background: var(--bg-canvas); color: var(--ink-1);
+    font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    outline: none; transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  .gate-input:focus { border-color: var(--brand); background: var(--bg-surface); }
+  .gate-preview {
+    margin-top: 8px; padding: 8px 11px; border-radius: 8px;
+    font-size: 12.5px; line-height: 1.45;
+  }
+  .gate-preview.is-ok { background: var(--brand-tint); color: #058C45; font-weight: 500; }
+  .gate-preview.is-err { background: #FEF2F2; color: #DC2626; font-weight: 500; }
+  .gate-demo-box {
+    margin-top: 16px; padding-top: 14px; border-top: 0.5px solid var(--hairline);
+  }
+  .gate-demo-hd { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; }
+  .gate-demo-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .access-warn-strip {
+    margin: 8px 12px 0; padding: 8px 12px; border-radius: 9px;
+    background: #FFF8E6; border: 0.5px solid rgba(217, 119, 6, 0.28);
+    color: #92400E; font-size: 12.5px; line-height: 1.4;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
 
   /* Detail Page: Multi-Image Swipeable Banner (<swiper> parity) */
   .detail-banner {
@@ -1195,11 +1249,61 @@ const inviterDirectory = {
   T8K92M: { nickname: '同行推荐人', contactName: '同行收机', canManageContact: true, phone: '13611223344', wechatQr: 'demo_qr_t8', visible: true },
 };
 
+/* Invite-Only Access Codes: each code defines inviter + granted usage duration (days=null means permanent) */
+const INVITE_CODE_BOOK = {
+  TY7D:   { code: 'TY7D',   days: 7,    label: '体验 7 天',   inviterCode: 'LC2018', inviterName: '老陈二手' },
+  LC2018: { code: 'LC2018', days: 30,   label: '使用 30 天',  inviterCode: 'LC2018', inviterName: '老陈二手' },
+  AQ8829: { code: 'AQ8829', days: 30,   label: '使用 30 天',  inviterCode: 'AQ8829', inviterName: '阿强收机摊' },
+  VIP90:  { code: 'VIP90',  days: 90,   label: '季度 90 天',  inviterCode: 'LC2018', inviterName: '老陈二手' },
+  YJ999:  { code: 'YJ999',  days: null, label: '永久有效',    inviterCode: 'LC2018', inviterName: '老陈二手' },
+};
+
+function fmtLocalDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function addDaysFromNow(days) {
+  if (days == null) return null;
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return fmtLocalDate(d);
+}
+function addDaysFromDateStr(baseDateStr, days) {
+  if (days == null) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  let base = now;
+  if (baseDateStr) {
+    const parsed = new Date(baseDateStr + 'T00:00:00');
+    if (!isNaN(parsed.getTime()) && parsed > now) base = parsed;
+  }
+  const target = new Date(base.getTime());
+  target.setDate(target.getDate() + days);
+  return fmtLocalDate(target);
+}
+function getUserAccessStatus(u = state.user) {
+  if (!u || !u.loggedIn || !u.invited) {
+    return { allowed: false, reason: 'uninvited', expireDate: '', daysLeft: 0, permanent: false, expiringSoon: false };
+  }
+  if (u.accessExpireAt === null || u.accessExpireAt === '') {
+    return { allowed: true, reason: 'ok', expireDate: '', daysLeft: Infinity, permanent: true, expiringSoon: false };
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const exp = new Date(u.accessExpireAt + 'T00:00:00');
+  if (isNaN(exp.getTime()) || exp.getTime() < today.getTime()) {
+    return { allowed: false, reason: 'expired', expireDate: u.accessExpireAt, daysLeft: 0, permanent: false, expiringSoon: false };
+  }
+  const daysLeft = Math.max(1, Math.round((exp.getTime() - today.getTime()) / 86400000));
+  return { allowed: true, reason: 'ok', expireDate: u.accessExpireAt, daysLeft, permanent: false, expiringSoon: daysLeft <= 3 };
+}
+
 const PERM_PRESETS = {
   authorized_stall: {
-    label: '授权摊主（特殊用户·3套价）',
+    label: '授权摊主（30天有效·3套价）',
     user: {
-      loggedIn: true, nickname: '阿强收机摊', inviteCode: 'AQ8829', invitedBy: '老陈二手(LC2018)', invitedByCode: 'LC2018',
+      loggedIn: true, invited: true, accessExpireAt: addDaysFromNow(30),
+      nickname: '阿强收机摊', inviteCode: 'AQ8829', invitedBy: '老陈二手(LC2018)', invitedByCode: 'LC2018',
       canManageContact: true, contactName: '阿强收机摊', contactPhone: '13922886699', contactWechatQr: 'demo_qr_aq', showContactToInvitees: true,
       allowPublicBooks: true, grantedBookIds: ['stall_buy', 'vip_buy'], preferredBookId: 'channel',
       referrals: [
@@ -1210,20 +1314,40 @@ const PERM_PRESETS = {
     },
   },
   ordinary_vendor: {
-    label: '普通摊主（非特殊用户）',
+    label: '普通摊主（剩3天临期）',
     user: {
-      loggedIn: true, nickname: '新摊主小周', inviteCode: 'XZ5512', invitedBy: '阿强收机摊(AQ8829)', invitedByCode: 'AQ8829',
+      loggedIn: true, invited: true, accessExpireAt: addDaysFromNow(3),
+      nickname: '新摊主小周', inviteCode: 'XZ5512', invitedBy: '阿强收机摊(AQ8829)', invitedByCode: 'AQ8829',
       canManageContact: false, contactName: '', contactPhone: '', contactWechatQr: '', showContactToInvitees: false,
       allowPublicBooks: true, grantedBookIds: [], preferredBookId: 'channel', referrals: [],
     },
   },
   exclusive_book: {
-    label: '合作档口（特殊用户·1套价）',
+    label: '合作档口（永久有效·1套价）',
     user: {
-      loggedIn: true, nickname: '合作档口A', inviteCode: 'DK6610', invitedBy: '', invitedByCode: '',
+      loggedIn: true, invited: true, accessExpireAt: null,
+      nickname: '合作档口A', inviteCode: 'DK6610', invitedBy: '', invitedByCode: '',
       canManageContact: true, contactName: '合作档口A', contactPhone: '', contactWechatQr: '', showContactToInvitees: true,
       allowPublicBooks: false, grantedBookIds: ['stall_buy'], preferredBookId: 'stall_buy',
       referrals: [{ nickname: '李*手机', createdAt: '2026-11-25 09:12' }],
+    },
+  },
+  uninvited_guest: {
+    label: '未受邀访客（拦截不能用）',
+    user: {
+      loggedIn: false, invited: false, accessExpireAt: '',
+      nickname: '未激活访客', inviteCode: '', invitedBy: '', invitedByCode: '',
+      canManageContact: false, contactName: '', contactPhone: '', contactWechatQr: '', showContactToInvitees: false,
+      allowPublicBooks: false, grantedBookIds: [], preferredBookId: '', referrals: [],
+    },
+  },
+  expired_user: {
+    label: '使用权限已到期（需续期）',
+    user: {
+      loggedIn: true, invited: true, accessExpireAt: '2020-01-01',
+      nickname: '到期摊主老李', inviteCode: 'LL3301', invitedBy: '老陈二手(LC2018)', invitedByCode: 'LC2018',
+      canManageContact: false, contactName: '', contactPhone: '', contactWechatQr: '', showContactToInvitees: false,
+      allowPublicBooks: true, grantedBookIds: [], preferredBookId: 'channel', referrals: [],
     },
   },
 };
@@ -1406,6 +1530,8 @@ const state = {
   viewport: 375,
   largeFont: false,
   pendingInviterCode: '',
+  gateCodeInput: '',
+  gateError: '',
   // Remembered last category (1=环保机, 0=靓机, 2=笔记本, 3=相机, 4=平板)
   lastCat: initialCat,
   lastPhoneCat: (initialCat === 0 || initialCat === 1) ? initialCat : 1,
@@ -2210,12 +2336,162 @@ function openInviteDialog() {
   `);
 }
 
+function renderInviteGate() {
+  const access = getUserAccessStatus();
+  const isExp = access.reason === 'expired';
+  const rawInput = (state.gateCodeInput || '').trim().toUpperCase();
+  const matched = rawInput ? INVITE_CODE_BOOK[rawInput] : null;
+  const inviterInfo = (isExp && state.user.invitedByCode) ? inviterDirectory[state.user.invitedByCode] : null;
+  const previewHtml = rawInput
+    ? (matched
+      ? `<div class="gate-preview is-ok">有效邀请码 · ${esc(matched.inviterName)} · 激活后可${esc(matched.label)}</div>`
+      : (state.gateError ? `<div class="gate-preview is-err">${esc(state.gateError)}</div>` : ''))
+    : (state.gateError ? `<div class="gate-preview is-err">${esc(state.gateError)}</div>` : '');
+
+  return `
+    <div class="gate-wrap">
+      <div class="gate-card">
+        <div class="gate-ico ${isExp ? 'is-expired' : ''}" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+        </div>
+        <h2 class="gate-title">${isExp ? '使用权限已到期' : '仅限受邀同行使用'}</h2>
+        <p class="gate-desc">${isExp
+          ? `你的账号使用有效期已于 ${esc(access.expireDate)} 到期，输入新邀请码即可续期继续使用。`
+          : '本报价系统实行邀请制，未受邀用户无法查看行情。请输入同行发给你的邀请码激活使用。'}</p>
+        <div class="gate-input-box">
+          <input type="text" id="gateCodeInput" class="gate-input" maxlength="16" placeholder="请输入邀请码（如 LC2018）" value="${esc(state.gateCodeInput)}" oninput="onGateCodeInput(this.value)" onkeydown="if(event.key==='Enter')redeemInviteCode(this.value)" />
+          ${state.gateCodeInput ? `<button type="button" class="search-clear-btn" style="position:absolute;right:10px;" aria-label="清空" onclick="state.gateCodeInput='';state.gateError='';render();focusGateInput()">×</button>` : ''}
+        </div>
+        ${previewHtml}
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-block" style="margin-top:14px;" onclick="redeemInviteCode(document.getElementById('gateCodeInput') ? document.getElementById('gateCodeInput').value : state.gateCodeInput)">${isExp ? '验证邀请码并续期' : '立即验证并进入'}</button>
+
+        ${inviterInfo && inviterInfo.visible && inviterInfo.phone ? `
+          <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg-canvas);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;">
+            <span style="color:var(--ink-2);">联系邀请人 <strong>${esc(inviterInfo.contactName || inviterInfo.nickname)}</strong> 获取续期码</span>
+            <a href="javascript:;" style="color:var(--link);text-decoration:none;font-weight:600;flex-shrink:0;" onclick="copyText('${esc(inviterInfo.phone)}','手机号已复制')">复制电话</a>
+          </div>
+        ` : ''}
+
+        <div class="gate-demo-box">
+          <div class="gate-demo-hd">演示体验邀请码（点选自动填入，体验不同有效时长）：</div>
+          <div class="gate-demo-pills">
+            ${['TY7D', 'LC2018', 'VIP90', 'YJ999'].map(k => {
+              const it = INVITE_CODE_BOOK[k];
+              return `<button type="button" class="chip chip-sm" onclick="fillDemoGateCode('${k}')">${k} · ${esc(it.label)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function focusGateInput() {
+  const el = document.getElementById('gateCodeInput');
+  if (el) { el.focus(); const len = el.value.length; try { el.setSelectionRange(len, len); } catch {} }
+}
+function onGateCodeInput(val) {
+  state.gateCodeInput = String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  state.gateError = '';
+  render();
+  focusGateInput();
+}
+function fillDemoGateCode(code) {
+  state.gateCodeInput = code;
+  state.gateError = '';
+  render();
+  focusGateInput();
+}
+function saveAccessSession() {
+  try {
+    if (state.user.loggedIn && state.user.invited) {
+      localStorage.setItem('recycle_access_session', JSON.stringify({
+        invited: true,
+        accessExpireAt: state.user.accessExpireAt,
+        invitedBy: state.user.invitedBy,
+        invitedByCode: state.user.invitedByCode,
+      }));
+    } else {
+      localStorage.removeItem('recycle_access_session');
+    }
+  } catch (e) {}
+}
+function redeemInviteCode(rawCode, isRenewDialog = false) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) {
+    state.gateError = '请输入有效邀请码';
+    showToptips('请输入有效邀请码', 'warn');
+    if (!isRenewDialog) render();
+    return false;
+  }
+  const entry = INVITE_CODE_BOOK[code];
+  if (!entry) {
+    state.gateError = '邀请码无效或已停用，请向邀请人核实';
+    showToptips('邀请码无效或已停用', 'warn');
+    if (!isRenewDialog) render();
+    return false;
+  }
+  const curAccess = getUserAccessStatus();
+  const baseExpire = curAccess.allowed && !curAccess.permanent ? state.user.accessExpireAt : '';
+  const newExpire = entry.days == null ? null : addDaysFromDateStr(baseExpire, entry.days);
+  if (!state.user.loggedIn || !state.user.invited) {
+    state.user = JSON.parse(JSON.stringify(PERM_PRESETS.authorized_stall.user));
+    state.user.invitedBy = `${entry.inviterName}(${entry.inviterCode})`;
+    state.user.invitedByCode = entry.inviterCode;
+  } else if (!state.user.invitedByCode) {
+    state.user.invitedBy = `${entry.inviterName}(${entry.inviterCode})`;
+    state.user.invitedByCode = entry.inviterCode;
+  }
+  state.user.loggedIn = true;
+  state.user.invited = true;
+  state.user.accessExpireAt = newExpire;
+  state.gateCodeInput = '';
+  state.gateError = '';
+  saveAccessSession();
+  if (isRenewDialog) closeHalfDialog();
+  const msg = newExpire == null
+    ? `${isRenewDialog ? '续期成功' : '验证通过'}：当前账号已设为永久有效`
+    : `${isRenewDialog ? '续期成功' : '验证通过'}：有效期至 ${newExpire}`;
+  showToptips(msg, 'success');
+  render();
+  return true;
+}
+function openRenewInviteDialog() {
+  const access = getUserAccessStatus();
+  const statusTxt = access.permanent
+    ? '当前状态：永久有效'
+    : (access.allowed ? `当前有效期至 ${access.expireDate}（剩余 ${access.daysLeft} 天）` : '当前权限已到期');
+  openHalfDialog('输入邀请码续期', `
+    <div style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">${esc(statusTxt)}。输入新的有效邀请码可延长使用时长：</div>
+    <input type="text" id="renewCodeInput" class="gate-input" maxlength="16" placeholder="输入邀请码（如 TY7D / LC2018 / VIP90 / YJ999）" />
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+      ${['TY7D', 'LC2018', 'VIP90', 'YJ999'].map(k => {
+        const it = INVITE_CODE_BOOK[k];
+        return `<button type="button" class="chip chip-sm" onclick="document.getElementById('renewCodeInput').value='${k}'">${k}（+${esc(it.label)}）</button>`;
+      }).join('')}
+    </div>
+    <button type="button" class="ui-btn ui-btn-primary ui-btn-block" style="margin-top:16px;" onclick="redeemInviteCode(document.getElementById('renewCodeInput').value, true)">确认续期</button>
+  `);
+}
+
 function renderChrome() {
   const navWrap = document.getElementById('wxNavWrap');
   const navLeft = document.getElementById('wxNavLeft');
   const navTitle = document.getElementById('wxNavTitle');
   const tabShell = document.getElementById('wxTabbarShell');
   const tabbar = document.getElementById('wxTabbar');
+
+  const access = getUserAccessStatus();
+  if (!access.allowed) {
+    navWrap.className = 'wx-nav-wrap nav-white';
+    navTitle.textContent = access.reason === 'expired' ? '权限已到期' : '邀请码验证';
+    navLeft.innerHTML = '';
+    tabShell.style.display = 'none';
+    return;
+  }
 
   const meta = {
     'index': { title: '手机回收报价', tab: true, white: true },
@@ -2255,9 +2531,16 @@ function renderChrome() {
 function renderIndex() {
   const hotBrands = RAW.brands.map((b, i) => ({ ...b, idx: i })).filter(b => b.hot);
   const inviterContact = getVisibleInviterContact();
+  const access = getUserAccessStatus();
 
   return `
     ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 当前断网，请联网更新后再参考</div>` : ''}
+    ${access.expiringSoon ? `
+      <div class="access-warn-strip">
+        <span>使用权限剩余 <strong>${access.daysLeft} 天</strong>（${esc(access.expireDate)} 到期）</span>
+        <a href="javascript:;" style="color:var(--link);text-decoration:none;font-weight:600;flex-shrink:0;" onclick="openRenewInviteDialog()">输入码续期 ›</a>
+      </div>
+    ` : ''}
 
     <!-- 1. Clean Pill Search Header -->
     <div class="search-top-bar">
@@ -2571,7 +2854,7 @@ function renderChipCatalogBody() {
             </div>
           </div>
         </div>
-        <div style="flex:1;">
+        <div class="quotes-list-scroll">
           ${sliced.length ? `
             <div class="weui-cells" style="margin-top:0;">
               ${sliced.map(c => {
@@ -2708,7 +2991,7 @@ function renderQuotes() {
           }).join('')}
         </div>
 
-        <div class="quotes-right" id="quotesRightScroll" onscroll="state.quotesRightScroll=this.scrollTop">
+        <div class="quotes-right">
           <div class="quotes-right-sticky">
             <div class="quotes-inbrand-bar">
               <div class="search-pill" style="height:36px;border-radius:8px;padding:0 10px;">
@@ -2731,7 +3014,7 @@ function renderQuotes() {
               </div>
             ` : ''}
           </div>
-          <div style="flex:1;">
+          <div class="quotes-list-scroll" id="quotesRightScroll" onscroll="state.quotesRightScroll=this.scrollTop">
             ${list.length ? `
               <div class="weui-cells" style="margin-top:0;">
                 ${sliced.map(m => renderCompactModelRow(m)).join('')}
@@ -4022,6 +4305,23 @@ function renderMine() {
     ${u.loggedIn ? `
       <div class="ui-card">
         <div class="weui-cells">
+          ${(() => {
+            const acc = getUserAccessStatus();
+            const sub = acc.permanent
+              ? '受邀账号 · 长期有效'
+              : `有效期至 ${acc.expireDate}（剩余 ${acc.daysLeft} 天）`;
+            const rightTxt = acc.permanent ? '永久有效' : (acc.expiringSoon ? `剩 ${acc.daysLeft} 天` : '续期');
+            const rightColor = acc.expiringSoon ? '#D97706' : (acc.permanent ? 'var(--brand)' : 'var(--link)');
+            return `
+              <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openRenewInviteDialog()">
+                <div class="weui-cell__bd">
+                  <p class="model-name-txt">使用有效期</p>
+                  <p class="model-meta-txt">${esc(sub)}</p>
+                </div>
+                <div class="weui-cell__ft" style="font-size:13px;color:${rightColor};font-weight:500;">${esc(rightTxt)}</div>
+              </a>
+            `;
+          })()}
           <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openInviteDialog()">
             <div class="weui-cell__bd">
               <p class="model-name-txt">邀请同行使用</p>
@@ -4095,13 +4395,18 @@ function loginWeChat() {
 }
 function logoutWeChat() {
   state.user.loggedIn = false;
-  state.user.allowPublicBooks = true;
+  state.user.invited = false;
+  state.user.accessExpireAt = '';
+  state.user.allowPublicBooks = false;
   state.user.grantedBookIds = [];
-  state.user.preferredBookId = 'channel';
+  state.user.preferredBookId = '';
   state.recent = [];
   state.searchHistory = [];
+  state.gateCodeInput = '';
+  state.gateError = '';
+  saveAccessSession();
   closeHalfDialog();
-  showToptips('已退出并清空缓存', 'info');
+  showToptips('已退出登录，需输入有效邀请码重新进入', 'info');
   render();
 }
 
@@ -4216,8 +4521,61 @@ function renderConsole() {
   }, null, 2);
 }
 
+/* Enable silky horizontal mouse-drag & wheel-to-horizontal scrolling on all horizontal strips (fixes desktop left-swipe!) */
+function attachHorizontalDragScroll() {
+  if (typeof document === 'undefined' || !document.querySelectorAll) return;
+  document.querySelectorAll('.series-scroll-track, .h-scroll-bar, .quotes-tabs').forEach(el => {
+    if (el._hDragBound) return;
+    el._hDragBound = true;
+    let isDown = false, startX = 0, startLeft = 0, dragged = false;
+    el.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      isDown = true;
+      dragged = false;
+      startX = e.clientX;
+      startLeft = el.scrollLeft;
+      el.classList.add('is-dragging');
+    });
+    const onMove = e => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) dragged = true;
+      if (dragged) {
+        e.preventDefault();
+        el.scrollLeft = startLeft - dx;
+      }
+    };
+    const onUp = () => {
+      if (!isDown) return;
+      isDown = false;
+      el.classList.remove('is-dragging');
+      if (dragged) {
+        setTimeout(() => { dragged = false; }, 60);
+      }
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    el.addEventListener('click', e => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    el.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  });
+}
+
 function render() {
   renderChrome();
+  const access = getUserAccessStatus();
+  if (!access.allowed) {
+    closeHalfDialog();
+    document.getElementById('pageBody').innerHTML = renderInviteGate();
+    renderConsole();
+    return;
+  }
   const map = {
     'index': renderIndex, 'quotes': renderQuotes, 'mine': renderMine,
     'search': renderSearch, 'model-detail': renderModelDetail,
@@ -4232,6 +4590,7 @@ function render() {
     if (br) br.scrollTop = state.brandRailScroll;
     if (st) st.scrollLeft = state.seriesBarScroll;
   }
+  attachHorizontalDragScroll();
   if (state.focusCard) renderFocusCard();
   if (state.page === 'search' && state.shouldFocusSearch) {
     state.shouldFocusSearch = false;
@@ -4243,16 +4602,38 @@ function render() {
   renderConsole();
 }
 
-if (typeof location !== 'undefined' && typeof document !== 'undefined' && location.search) {
-  const sp = new URLSearchParams(location.search);
+if (typeof location !== 'undefined' && typeof document !== 'undefined') {
+  const sp = new URLSearchParams(location.search || '');
   if (document.body && sp.get('debug') === '1') {
     document.body.classList.add('show-debug');
   }
   const reqId = Number(sp.get('modelId'));
-  if (reqId && RAW.models.some(m => m[0] === reqId)) {
+  const forceGate = sp.get('gate') === '1';
+  if (forceGate) {
+    state.presetKey = 'uninvited_guest';
+    state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
+    render();
+  } else if (reqId && RAW.models.some(m => m[0] === reqId)) {
     state.historyStack = ['index'];
     navigate('model-detail', { modelId: reqId, skipRecent: true });
   } else {
+    // Restore saved invite session in browser; first-time uninvited browser visitors see the Invite Gate!
+    let restored = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem('recycle_access_session') || 'null');
+      if (saved && saved.invited) {
+        state.user.loggedIn = true;
+        state.user.invited = true;
+        state.user.accessExpireAt = saved.accessExpireAt;
+        if (saved.invitedBy) state.user.invitedBy = saved.invitedBy;
+        if (saved.invitedByCode) state.user.invitedByCode = saved.invitedByCode;
+        restored = true;
+      }
+    } catch (e) {}
+    if (!restored && /^https?:/.test(location.protocol || '')) {
+      state.presetKey = 'uninvited_guest';
+      state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
+    }
     render();
   }
 } else {
