@@ -452,6 +452,7 @@
     background: rgba(87, 107, 149, 0.09); color: var(--link);
     font-size: 12px; font-weight: 600; line-height: 1.35;
     cursor: pointer; font-family: inherit; white-space: nowrap;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
     transition: opacity 0.12s ease;
   }
   .detail-chip-pill:active { opacity: 0.65; }
@@ -839,9 +840,50 @@
   .detail-quote-links a { color: var(--link); text-decoration: none; }
   .detail-quote-links a:active { opacity: 0.6; }
   .detail-quote-div { width: 0.5px; height: 10px; background: var(--hairline-strong); }
-  .detail-price-cell { padding: 10px 14px !important; min-height: 44px; box-sizing: border-box; cursor: pointer; }
-  .detail-price-cell .weui-cell__ft { padding-right: 0; }
+  .detail-price-cell { padding: 10px 14px !important; min-height: 46px; box-sizing: border-box; cursor: pointer; transition: background-color 0.12s ease; }
+  .detail-price-cell:active { background: var(--bg-subtle); }
+  .phone-screen .detail-price-cell .weui-cell__ft { padding-right: 0; max-width: none; }
   .detail-price-cell .weui-cell__ft::after { display: none !important; content: none !important; }
+  .detail-price-ft { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
+  .row-print-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    height: 28px; padding: 0 8px; border-radius: 6px;
+    border: 0.5px solid var(--hairline-strong);
+    background: var(--bg-subtle); color: var(--ink-1);
+    font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+    cursor: pointer; flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .row-print-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .row-print-btn:active { background: var(--brand-tint); border-color: var(--brand-border); color: var(--brand); }
+  .quotes-model-cell { padding: 10px 10px 10px 12px !important; cursor: pointer; transition: background-color 0.12s ease; }
+  .quotes-model-cell:active { background: var(--bg-subtle); }
+  .phone-screen .quotes-model-cell .weui-cell__ft { max-width: none; }
+  .quotes-row-ft { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; white-space: nowrap; }
+  .list-print-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 28px; padding: 0; border-radius: 6px;
+    border: 0.5px solid var(--hairline-strong);
+    background: var(--bg-subtle); color: var(--ink-1);
+    cursor: pointer; flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .list-print-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .list-print-btn:active { background: var(--brand-tint); border-color: var(--brand-border); color: var(--brand); }
+  @media (max-width: 350px) {
+    .brand-rail { width: 80px; }
+    .brand-rail-item { padding: 10px 6px 10px 8px; gap: 5px; font-size: 13px; }
+    .quotes-model-cell { padding: 9px 8px 9px 10px !important; }
+    .quotes-model-cell .weui-cell__bd { padding-right: 4px; }
+    .quotes-model-cell .model-name-txt { font-size: 14px; }
+    .quotes-row-ft { gap: 5px; }
+    .quotes-model-cell .list-max-label { font-size: 10.5px; }
+    .quotes-model-cell .list-max-num { font-size: 14px; }
+    .list-print-btn { width: 26px; height: 26px; }
+    .list-print-btn svg { width: 13.5px; height: 13.5px; }
+    .detail-price-cell { padding: 10px 12px !important; }
+    .detail-price-ft { gap: 6px; }
+  }
   .detail-cond-name { font-size: var(--fs-body); font-weight: 500; color: var(--ink-1); line-height: 1.35; }
 
   /* Prominent Remark Callout (Warm amber full-bordered tint, high outdoor scannability, zero one-sided bar) */
@@ -869,7 +911,7 @@
   .price-val {
     font-variant-numeric: tabular-nums; font-size: var(--fs-price); font-weight: 700;
     color: var(--price-red); line-height: 1.15; letter-spacing: -0.02em;
-    display: inline-flex; align-items: baseline;
+    display: inline-flex; align-items: baseline; white-space: nowrap; flex-shrink: 0;
   }
   .price-yen { font-size: 13px; font-weight: 600; margin-right: 1px; }
   .state-tag {
@@ -2423,20 +2465,34 @@ function makeStickerCode(modelId) {
   return `RC${yy}${mm}${dd}${mid}${seq}`;
 }
 
+function resolveDefaultModelSpec(m, preferredCap = '', preferredWarranty = '') {
+  const dims = parseModelDimensions(m);
+  if (!dims.hasSpec) return { dims, cap: '', warranty: '', sku: m[7][0] };
+  const cap = (preferredCap && dims.caps.includes(preferredCap))
+    ? preferredCap
+    : (dims.caps.includes('通用') ? '通用' : (dims.caps.find(c => c.includes('256')) || dims.caps[0] || ''));
+  const warranty = (preferredWarranty && dims.skuMap.has(`${cap}||${preferredWarranty}`))
+    ? preferredWarranty
+    : (dims.skuMap.has(`${cap}||无保`)
+        ? '无保'
+        : (dims.warranties.find(w => dims.skuMap.has(`${cap}||${w}`)) || dims.warranties[0] || ''));
+  return { dims, cap, warranty, sku: dims.skuMap.get(`${cap}||${warranty}`) || m[7][0] };
+}
+
 function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
   const m = getModel(modelId);
-  const dims = parseModelDimensions(m);
-  const activeSku = dims.hasSpec
-    ? (dims.skuMap.get(`${state.selectedCap}||${state.selectedWarranty}`) || m[7][0])
-    : m[7][0];
+  const fromDetail = state.page === 'model-detail' && state.detailModelId === modelId;
+  const spec = resolveDefaultModelSpec(m, fromDetail ? state.selectedCap : '', fromDetail ? state.selectedWarranty : '');
+  const activeSku = spec.sku;
   const validCells = (activeSku ? activeSku[1] : []).filter(([, baseVal, st]) => st === 0 && baseVal != null);
   const defaultCondIdx = presetCondIdx >= 0
     ? presetCondIdx
     : (validCells.length ? validCells[0][0] : -1);
   state.printDraft = {
     modelId,
-    cap: dims.hasSpec ? state.selectedCap : '',
-    warranty: dims.hasSpec ? state.selectedWarranty : '',
+    cap: spec.cap,
+    warranty: spec.warranty,
+    chipVariantIdx: fromDetail ? (state.selectedChipVariantIdx || 0) : 0,
     condIdx: defaultCondIdx,
     includeChip: true,
     includePrice: false,
@@ -2445,6 +2501,18 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
     barcode: makeStickerCode(modelId),
     showScanner: false,
   };
+  renderPrintBarcodeDialog();
+}
+
+function selectPrintCap(cap) {
+  if (!state.printDraft) return;
+  const m = getModel(state.printDraft.modelId);
+  const spec = resolveDefaultModelSpec(m, cap, state.printDraft.warranty);
+  const validCells = (spec.sku ? spec.sku[1] : []).filter(([, baseVal, st]) => st === 0 && baseVal != null);
+  const keepCond = state.printDraft.condIdx === -1 || validCells.some(c => c[0] === state.printDraft.condIdx);
+  state.printDraft.cap = spec.cap;
+  state.printDraft.warranty = spec.warranty;
+  if (!keepCond) state.printDraft.condIdx = validCells.length ? validCells[0][0] : -1;
   renderPrintBarcodeDialog();
 }
 
@@ -2506,7 +2574,7 @@ function renderPrintBarcodeDialog() {
   const chipVariants = (RAW.modelChipMap && RAW.modelChipMap[String(m[0])]) || [];
   let chipShort = '';
   if (d.includeChip && chipVariants.length) {
-    const vIdx = Math.min(state.selectedChipVariantIdx || 0, chipVariants.length - 1);
+    const vIdx = Math.min(d.chipVariantIdx || 0, chipVariants.length - 1);
     const vChips = chipVariants[vIdx][1].map(getChip).filter(Boolean);
     const bName = deriveBoardTypeFromChips(vChips).name;
     const cpu = vChips.find(c => c[3] === 'cpu');
@@ -2581,7 +2649,13 @@ function renderPrintBarcodeDialog() {
     <!-- 2. Bluetooth Thermal Printer Status / Device Discovery -->
     ${btHtml}
 
-    <!-- 3. Sticker Condition & Options -->
+    <!-- 3. Sticker Spec (when multi-spec) & Condition Options -->
+    ${dims.hasSpec && dims.caps.length > 1 ? `
+      <div class="print-sec-label"><span>贴纸规格</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${dims.caps.slice(0, 10).map(c => `<button type="button" class="chip chip-sm ${d.cap === c ? 'is-selected' : ''}" onclick="selectPrintCap('${esc(c)}')">${esc(c)}</button>`).join('')}
+      </div>
+    ` : ''}
     ${validCells.length ? `
       <div class="print-sec-label"><span>贴纸标注成色</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -3373,12 +3447,15 @@ function renderQuotes() {
 
 function renderCompactModelRow(m) {
   return `
-    <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="navigate('model-detail', { modelId:${m[0]} })">
+    <div class="weui-cell compact-cell quotes-model-cell" role="button" tabindex="0" onclick="navigate('model-detail', { modelId:${m[0]} })">
       <div class="weui-cell__bd" style="min-width:0;">
         <p class="model-name-txt">${esc(m[4])}</p>
       </div>
-      <div class="weui-cell__ft">${renderListMaxPriceHtml(m)}</div>
-    </a>
+      <div class="weui-cell__ft quotes-row-ft">
+        ${renderListMaxPriceHtml(m)}
+        <button type="button" class="list-print-btn" aria-label="打印 ${esc(m[4])} 条码" title="打印条码" onclick="event.stopPropagation();openPrintBarcodeDialog(${m[0]})">${SVG.barcode}</button>
+      </div>
+    </div>
   `;
 }
 function keepInBrandFocus() {
@@ -4269,15 +4346,18 @@ function renderModelDetail() {
     } else if (st === 1 || amt === null) {
       ftHtml = `<span class="state-tag state-tag_muted">暂无报价</span>`;
     } else {
-      ftHtml = `<span class="price-val">${fmtPriceHtml(amt)}</span>`;
+      ftHtml = `
+        <span class="price-val">${fmtPriceHtml(amt)}</span>
+        <button type="button" class="row-print-btn" aria-label="打印 ${esc(cname)} 条码贴纸" title="打印此档条码贴纸" onclick="event.stopPropagation();openPrintBarcodeDialog(${m[0]}, ${condIdx})">${SVG.barcode}<span>打印</span></button>
+      `;
     }
     return `
-      <a href="javascript:;" class="weui-cell detail-price-cell" onclick="openCustomerFocusCard(${m[0]}, ${condIdx}, false)">
+      <div class="weui-cell detail-price-cell" role="button" tabindex="0" onclick="openCustomerFocusCard(${m[0]}, ${condIdx}, false)">
         <div class="weui-cell__bd" style="min-width:0;">
           <p class="detail-cond-name">${esc(cname)}</p>
         </div>
-        <div class="weui-cell__ft">${ftHtml}</div>
-      </a>
+        <div class="weui-cell__ft detail-price-ft">${ftHtml}</div>
+      </div>
     `;
   };
 
