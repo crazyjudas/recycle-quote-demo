@@ -911,85 +911,92 @@
   .detail-opr-bar .ui-btn-print { flex: 1; gap: 5px; padding: 10px 10px; }
   .detail-opr-bar .ui-btn-next { flex: 1.15; padding: 10px 10px; }
 
-  /* Bluetooth Thermal Marking Label (203dpi Pure B&W Industrial Grid Layout, Single-Screen) */
+  /* Bluetooth Thermal Marking Label (Ink-Saving Pure White-Bg Line-Grid Layout, Zero Solid Black Fills) */
   .label-preview-stage {
     background: var(--bg-canvas); border-radius: 10px; padding: 9px 10px 7px;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
   .thermal-sticker {
-    width: 100%; max-width: 264px; background: #FFFFFF;
+    width: 100%; max-width: 266px; background: #FFFFFF;
     border-radius: 8px; border: 1px dashed rgba(0, 0, 0, 0.22);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     padding: 6px; box-sizing: border-box; color: #111111;
   }
   .thermal-sticker.size-50 { max-width: 300px; }
   .thermal-frame {
-    border: 1.5px solid #111111; border-radius: 3px; overflow: hidden;
+    border: 1.2px solid #111111; border-radius: 2px; overflow: hidden;
     background: #FFFFFF;
   }
   .thermal-top {
-    background: #111111; color: #FFFFFF;
-    padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #FFFFFF; color: #111111;
+    border-bottom: 1.5px solid #111111;
+    display: flex; align-items: stretch;
   }
   .thermal-model {
-    font-size: 14px; font-weight: 700; color: #FFFFFF; line-height: 1.25;
+    flex: 1; padding: 5px 7px;
+    font-size: 14.5px; font-weight: 800; color: #111111; line-height: 1.25;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     letter-spacing: -0.01em;
   }
   .thermal-spec {
-    font-size: 11px; font-weight: 700; color: #111111; background: #FFFFFF;
-    flex-shrink: 0; border-radius: 2px; padding: 1px 5px; line-height: 1.25;
+    flex-shrink: 0; padding: 5px 8px; border-left: 1px solid #111111;
+    font-size: 12px; font-weight: 700; color: #111111; background: #FFFFFF;
+    line-height: 1.25; display: inline-flex; align-items: center;
     font-variant-numeric: tabular-nums;
   }
   .thermal-hero {
-    padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    min-height: 28px; box-sizing: border-box;
+    display: flex; align-items: stretch;
+    min-height: 30px; box-sizing: border-box;
   }
   .thermal-hero-left {
-    display: flex; align-items: center; gap: 5px; min-width: 0;
+    flex: 1; padding: 5px 7px;
+    display: flex; align-items: center; gap: 6px; min-width: 0;
   }
   .thermal-cond-badge {
     font-size: 15.5px; font-weight: 800; color: #111111; line-height: 1.2;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .thermal-board-box {
-    display: inline-flex; align-items: center; flex-shrink: 0;
-    font-size: 10.5px; font-weight: 700; color: #111111;
-    border: 1.2px solid #111111; border-radius: 2px; padding: 1px 5px; line-height: 1.25;
-    white-space: nowrap;
+  .thermal-board-inline {
+    font-size: 11px; font-weight: 600; color: #222222;
+    border: 1px solid #111111; border-radius: 2px; padding: 0 4px; line-height: 1.35;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .thermal-hero-right {
+    flex-shrink: 0; padding: 5px 8px; border-left: 1px solid #111111;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #111111; white-space: nowrap;
   }
   .thermal-price {
     font-size: 15px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums;
-    flex-shrink: 0; letter-spacing: -0.02em;
+    letter-spacing: -0.02em;
   }
   .thermal-chip-sec {
-    border-top: 1px solid #111111; padding: 4px 8px;
-    display: flex; flex-direction: column; gap: 3px;
+    border-top: 1px solid #111111;
   }
   .thermal-cpu-line {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 11px; color: #111111; line-height: 1.25;
-    min-width: 0;
+    padding: 4px 7px; display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #111111; line-height: 1.3; min-width: 0;
   }
   .thermal-ktag {
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: #111111;
-    border-radius: 2px; padding: 0 3.5px; line-height: 1.4;
+    flex-shrink: 0; font-size: 10.5px; font-weight: 500; color: #333333;
   }
   .thermal-cpu-val {
-    font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-chip-pick {
-    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
-    font-size: 11.5px; font-weight: 700; color: #111111; line-height: 1.3;
-    min-width: 0; overflow: hidden;
+    border-top: 0.5px dashed #444444;
+    display: flex; align-items: stretch;
+    font-size: 11.5px; color: #111111; line-height: 1.3;
   }
+  .thermal-chip-pick.is-first { border-top: none; }
   .thermal-chip-cell {
-    display: inline-flex; align-items: center; gap: 3px;
+    flex: 1; padding: 4px 7px;
+    display: inline-flex; align-items: center; gap: 4px;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .thermal-chip-sep {
-    width: 1px; height: 10px; background: #111111; flex-shrink: 0;
+  .thermal-chip-cell + .thermal-chip-cell { border-left: 1px solid #111111; }
+  .thermal-chip-val {
+    font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-foot {
     border-top: 1px solid #111111;
@@ -997,13 +1004,13 @@
   }
   .thermal-foot-left {
     flex: 1; min-width: 0; padding: 4px 7px;
-    display: flex; align-items: center; gap: 4px;
+    display: flex; align-items: center; gap: 3px;
   }
   .thermal-note {
     font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-date {
-    flex-shrink: 0; padding: 4px 7px; border-left: 1px solid #111111;
+    flex-shrink: 0; padding: 4px 8px; border-left: 1px solid #111111;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 700; color: #111111; display: inline-flex; align-items: center;
   }
@@ -2811,7 +2818,7 @@ function renderPrintBarcodeDialog(keepScroll = true) {
   `;
 
   openHalfDialog('蓝牙打印标记贴纸', `
-    <!-- 1. Pure 203dpi B&W Industrial Grid Thermal Label Preview -->
+    <!-- 1. Ink-Saving White-Bg Table-Grid Thermal Label Preview (Zero Solid Black Fills) -->
     <div class="label-preview-stage">
       <div class="thermal-sticker ${state.btLabelSize === '50x30' ? 'size-50' : ''}">
         <div class="thermal-frame">
@@ -2822,26 +2829,26 @@ function renderPrintBarcodeDialog(keepScroll = true) {
           <div class="thermal-hero">
             <div class="thermal-hero-left">
               <span class="thermal-cond-badge">${esc(condName || '待检核')}</span>
-              ${(showPriceOnLabel && boardLabel) ? `<span class="thermal-board-box">${esc(boardLabel)}</span>` : ''}
+              ${(showPriceOnLabel && boardLabel) ? `<span class="thermal-board-inline">${esc(boardLabel)}</span>` : ''}
             </div>
             ${showPriceOnLabel
-              ? `<span class="thermal-price">¥${priceAmt}</span>`
-              : (boardLabel ? `<span class="thermal-board-box">${esc(boardLabel)}</span>` : '')
+              ? `<div class="thermal-hero-right"><span class="thermal-price">¥${priceAmt}</span></div>`
+              : (boardLabel ? `<div class="thermal-hero-right">${esc(boardLabel)}</div>` : '')
             }
           </div>
           ${hasChipSection ? `
             <div class="thermal-chip-sec">
               ${cpuShort ? `<div class="thermal-cpu-line"><span class="thermal-ktag">CPU</span><span class="thermal-cpu-val">${esc(cpuShort)}</span></div>` : ''}
               ${pickedChipCells.length ? `
-                <div class="thermal-chip-pick" data-summary="${esc(pickedChipCells.map(x => x.raw).join(' · '))}">
-                  ${pickedChipCells.map((x, i) => `${i > 0 ? '<span class="thermal-chip-sep"></span>' : ''}<span class="thermal-chip-cell"><span class="thermal-ktag">${esc(x.k)}</span><span>${esc(x.v)}</span></span>`).join('')}
+                <div class="thermal-chip-pick ${cpuShort ? '' : 'is-first'}" data-summary="${esc(pickedChipCells.map(x => x.raw).join(' · '))}">
+                  ${pickedChipCells.map(x => `<span class="thermal-chip-cell"><span class="thermal-ktag">${esc(x.k)}</span><span class="thermal-chip-val">${esc(x.v)}</span></span>`).join('')}
                 </div>
               ` : ''}
             </div>
           ` : ''}
           <div class="thermal-foot">
             <div class="thermal-foot-left">
-              <span class="thermal-ktag">${esc(footTag)}</span>
+              <span class="thermal-ktag">${esc(footTag)}：</span>
               <span class="thermal-note">${esc(footText)}</span>
             </div>
             <span class="thermal-date">${esc(todayStr)}</span>
@@ -2849,7 +2856,7 @@ function renderPrintBarcodeDialog(keepScroll = true) {
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);">
-        <span>贴纸 ${state.btLabelSize.replace('x', '×')}mm</span>
+        <span>贴纸 ${state.btLabelSize.replace('x', '×')}mm · 省墨线框</span>
         <a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="state.btLabelSize=state.btLabelSize==='40x30'?'50x30':'40x30';renderPrintBarcodeDialog()">切换尺寸</a>
       </div>
     </div>
