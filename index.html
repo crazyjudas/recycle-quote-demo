@@ -911,80 +911,117 @@
   .detail-opr-bar .ui-btn-print { flex: 1; gap: 5px; padding: 10px 10px; }
   .detail-opr-bar .ui-btn-next { flex: 1.15; padding: 10px 10px; }
 
-  /* Bluetooth Thermal Barcode Label Print Dialog */
+  /* Bluetooth Thermal Barcode Label Print Dialog (Compact Single-Screen Layout) */
   .label-preview-stage {
-    background: var(--bg-canvas); border-radius: 12px; padding: 14px 12px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: var(--bg-canvas); border-radius: 10px; padding: 8px 10px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
   .thermal-sticker {
-    width: 100%; max-width: 268px; background: #FFFFFF;
-    border-radius: 8px; border: 1px dashed rgba(0, 0, 0, 0.24);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 10px 12px 8px; box-sizing: border-box; color: #111111;
+    width: 100%; max-width: 262px; background: #FFFFFF;
+    border-radius: 7px; border: 1px dashed rgba(0, 0, 0, 0.24);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    padding: 7px 10px 6px; box-sizing: border-box; color: #111111;
   }
-  .thermal-sticker.size-50 { max-width: 300px; }
+  .thermal-sticker.size-50 { max-width: 294px; }
   .thermal-top {
     display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
   }
   .thermal-model {
-    font-size: 14.5px; font-weight: 700; color: #111111; line-height: 1.25;
+    font-size: 13.5px; font-weight: 700; color: #111111; line-height: 1.25;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-spec {
-    font-size: 12px; font-weight: 700; color: #111111; flex-shrink: 0;
-    border: 1px solid #111111; border-radius: 3px; padding: 0 4px; line-height: 1.35;
+    font-size: 11.5px; font-weight: 700; color: #111111; flex-shrink: 0;
+    border: 1px solid #111111; border-radius: 3px; padding: 0 4px; line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
   .thermal-mid {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    margin-top: 4px; font-size: 11.5px; color: #333333; line-height: 1.35;
+    margin-top: 3px; font-size: 11px; color: #333333; line-height: 1.3;
   }
   .thermal-price {
-    font-size: 13px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; flex-shrink: 0;
+    font-size: 12.5px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; flex-shrink: 0;
   }
   .thermal-note {
-    margin-top: 3px; font-size: 11px; color: #333333; line-height: 1.3;
+    margin-top: 2px; font-size: 10.5px; color: #333333; line-height: 1.25;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .thermal-chip-pick {
-    margin-top: 3px; font-size: 11px; font-weight: 600; color: #111111; line-height: 1.3;
+    margin-top: 2px; font-size: 11px; font-weight: 600; color: #111111; line-height: 1.25;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .thermal-barcode-wrap {
-    margin-top: 6px; padding-top: 5px; border-top: 0.5px solid rgba(0, 0, 0, 0.14);
+    margin-top: 5px; padding-top: 4px; border-top: 0.5px solid rgba(0, 0, 0, 0.14);
     text-align: center;
   }
   .thermal-barcode-meta {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 10.5px; color: #444444; margin-top: 2px;
+    font-size: 10px; color: #444444; margin-top: 1px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .bt-printer-bar {
-    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    margin-top: 8px; padding: 7px 10px; border-radius: 9px;
     background: var(--bg-canvas); display: flex; align-items: center; justify-content: space-between; gap: 8px;
     cursor: pointer;
   }
   .bt-status-dot {
-    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
     background: var(--ink-3);
   }
   .bt-status-dot.is-on { background: var(--brand); }
-  .print-sec-label {
-    font-size: 12.5px; font-weight: 600; color: var(--ink-1); margin: 12px 0 6px;
-    display: flex; align-items: center; justify-content: space-between;
+  .print-locked-strip {
+    margin-top: 8px; padding: 6px 10px; border-radius: 8px;
+    background: var(--brand-tint); border: 0.5px solid var(--brand-border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; color: var(--ink-1);
   }
-  .print-toggle-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 0; border-bottom: 0.5px solid var(--hairline); font-size: 13.5px; color: var(--ink-1);
+  .print-inline-row {
+    display: flex; align-items: flex-start; gap: 8px; margin-top: 8px;
+  }
+  .print-inline-key {
+    width: 34px; flex-shrink: 0; padding-top: 5px;
+    font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2;
+  }
+  .print-inline-pills {
+    display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0;
+  }
+  .print-inline-scroll {
+    display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
+    overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 1px;
+  }
+  .print-inline-scroll::-webkit-scrollbar { display: none; }
+  .print-chip {
+    min-height: 26px; padding: 3px 9px; border-radius: 6px;
+    font-size: 12px; line-height: 1.3; white-space: nowrap; flex-shrink: 0;
+  }
+  .print-ctrl-bar {
+    margin-top: 9px; padding-top: 8px; border-top: 0.5px solid var(--hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .print-toggle-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .print-toggle-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 28px; padding: 0 9px; border-radius: 6px;
+    border: 0.5px solid var(--hairline-strong); background: var(--bg-subtle);
+    font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer;
+  }
+  .print-toggle-pill.is-on {
+    background: var(--brand-tint); border-color: var(--brand-border); color: var(--brand); font-weight: 600;
   }
   .print-copies-ctrl {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   }
   .print-step-btn {
-    width: 28px; height: 28px; border-radius: 6px; border: 0.5px solid var(--hairline-strong);
-    background: var(--bg-surface); color: var(--ink-1); font-size: 16px; font-weight: 600;
+    width: 26px; height: 26px; border-radius: 6px; border: 0.5px solid var(--hairline-strong);
+    background: var(--bg-surface); color: var(--ink-1); font-size: 15px; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
   }
+  .print-note-input {
+    width: 100%; height: 34px; margin-top: 8px; padding: 0 10px; box-sizing: border-box;
+    border-radius: 8px; border: 0.5px solid var(--hairline-strong);
+    background: var(--bg-canvas); color: var(--ink-1); font-size: 13px; outline: none;
+  }
+  .print-note-input:focus { border-color: var(--brand); background: var(--bg-surface); }
   .ui-btn {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 10px 14px; border-radius: var(--r-btn);
@@ -1133,8 +1170,8 @@
         <!-- Official WeUI Half-Screen Dialog (Reactive for Customer Focus Card!) -->
         <div id="halfDialogWrap" style="display:none;">
           <div class="weui-mask" onclick="closeHalfDialog()"></div>
-          <div class="weui-half-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="halfTitle" style="max-height:82%;display:flex;flex-direction:column;">
-            <div class="weui-half-screen-dialog__hd">
+          <div class="weui-half-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="halfTitle" style="max-height:88%;display:flex;flex-direction:column;">
+            <div class="weui-half-screen-dialog__hd" style="min-height:52px;height:52px;">
               <div class="weui-half-screen-dialog__hd__side">
                 <button class="weui-icon-btn weui-icon-btn_close" onclick="closeHalfDialog()">关闭</button>
               </div>
@@ -1142,7 +1179,7 @@
                 <strong class="weui-half-screen-dialog__title" id="halfTitle"></strong>
               </div>
             </div>
-            <div class="weui-half-screen-dialog__bd" id="halfBody" style="overflow-y:auto;padding-bottom:28px;"></div>
+            <div class="weui-half-screen-dialog__bd" id="halfBody" style="overflow-y:auto;padding-bottom:18px;"></div>
           </div>
         </div>
 
@@ -2432,7 +2469,7 @@ function generateBarcodeSvg(code) {
   }
   addPattern([2, 1, 3, 1, 1, 2]); // Stop guard
   const totalW = x + 4;
-  return `<svg width="100%" height="36" viewBox="0 0 ${totalW} 34" preserveAspectRatio="none" aria-label="条形码 ${esc(str)}">${bars.join('')}</svg>`;
+  return `<svg width="100%" height="28" viewBox="0 0 ${totalW} 34" preserveAspectRatio="none" aria-label="条形码 ${esc(str)}">${bars.join('')}</svg>`;
 }
 
 function makeStickerCode(modelId) {
@@ -2512,8 +2549,8 @@ function getBoardVariantLabel(variantTuple) {
 
 function formatPrintChipOption(c, list) {
   const dupVendor = list.filter(x => x[1] === c[1]).length > 1;
-  const codeShort = c[2].length <= 10 ? c[2] : c[2].slice(0, 8);
-  return dupVendor || c[2].length <= 8 ? `${c[1]} ${codeShort}` : `${c[1]} · ${codeShort}`;
+  if (dupVendor) return `${c[1]} ${c[2].slice(0, 6)}`;
+  return c[2].length <= 6 ? `${c[1]} ${c[2]}` : c[1];
 }
 
 function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
@@ -2522,7 +2559,8 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
   const spec = resolveDefaultModelSpec(m, fromDetail ? state.selectedCap : '', fromDetail ? state.selectedWarranty : '');
   const activeSku = spec.sku;
   const validCells = (activeSku ? activeSku[1] : []).filter(([, baseVal, st]) => st === 0 && baseVal != null);
-  const defaultCondIdx = presetCondIdx >= 0
+  const condPreselected = presetCondIdx >= 0 && validCells.some(c => c[0] === presetCondIdx);
+  const defaultCondIdx = condPreselected
     ? presetCondIdx
     : (validCells.length ? validCells[0][0] : -1);
   state.printDraft = {
@@ -2534,6 +2572,8 @@ function openPrintBarcodeDialog(modelId, presetCondIdx = -1) {
     selectedRomId: 0,
     selectedComboId: 0,
     condIdx: defaultCondIdx,
+    condPreselected,
+    editingBase: false,
     includeChip: true,
     includePrice: false,
     customNote: '',
@@ -2661,37 +2701,45 @@ function renderPrintBarcodeDialog(keepScroll = true) {
 
   const chipPickerHtml = (d.includeChip && activeVariant && (chipVariants.length > 1 || chipGroups.rams.length > 1 || chipGroups.roms.length > 1 || chipGroups.combos.length > 1)) ? `
     ${chipVariants.length > 1 ? `
-      <div class="print-sec-label"><span>贴纸标注板子</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${chipVariants.map((vt, i) => `<button type="button" class="chip chip-sm ${i === vIdx ? 'is-selected' : ''}" onclick="selectPrintBoard(${i})">${esc(getBoardVariantLabel(vt))}</button>`).join('')}
+      <div class="print-inline-row">
+        <span class="print-inline-key">板子</span>
+        <div class="print-inline-pills">
+          ${chipVariants.map((vt, i) => `<button type="button" class="chip print-chip ${i === vIdx ? 'is-selected' : ''}" onclick="selectPrintBoard(${i})">${esc(getBoardVariantLabel(vt))}</button>`).join('')}
+        </div>
       </div>
     ` : ''}
     ${chipGroups.combos.length > 1 ? `
-      <div class="print-sec-label"><span>合封芯片品牌（混用可选）</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="chip chip-sm ${!chosenCombo ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:0})">不标品牌</button>
-        ${chipGroups.combos.map(c => `<button type="button" class="chip chip-sm ${chosenCombo && chosenCombo[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.combos))}</button>`).join('')}
+      <div class="print-inline-row">
+        <span class="print-inline-key">合封</span>
+        <div class="print-inline-pills">
+          <button type="button" class="chip print-chip ${!chosenCombo ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:0})">不标</button>
+          ${chipGroups.combos.map(c => `<button type="button" class="chip print-chip ${chosenCombo && chosenCombo[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedComboId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.combos))}</button>`).join('')}
+        </div>
       </div>
     ` : ''}
     ${chipGroups.rams.length > 1 ? `
-      <div class="print-sec-label"><span>运存品牌（混用可选）</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="chip chip-sm ${!chosenRam ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:0})">不标品牌</button>
-        ${chipGroups.rams.map(c => `<button type="button" class="chip chip-sm ${chosenRam && chosenRam[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.rams))}</button>`).join('')}
+      <div class="print-inline-row">
+        <span class="print-inline-key">运存</span>
+        <div class="print-inline-pills">
+          <button type="button" class="chip print-chip ${!chosenRam ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:0})">不标</button>
+          ${chipGroups.rams.map(c => `<button type="button" class="chip print-chip ${chosenRam && chosenRam[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRamId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.rams))}</button>`).join('')}
+        </div>
       </div>
     ` : ''}
     ${chipGroups.roms.length > 1 ? `
-      <div class="print-sec-label"><span>闪存品牌（混用可选）</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="chip chip-sm ${!chosenRom ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:0})">不标品牌</button>
-        ${chipGroups.roms.map(c => `<button type="button" class="chip chip-sm ${chosenRom && chosenRom[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.roms))}</button>`).join('')}
+      <div class="print-inline-row">
+        <span class="print-inline-key">闪存</span>
+        <div class="print-inline-pills">
+          <button type="button" class="chip print-chip ${!chosenRom ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:0})">不标</button>
+          ${chipGroups.roms.map(c => `<button type="button" class="chip print-chip ${chosenRom && chosenRom[0] === c[0] ? 'is-selected' : ''}" onclick="updatePrintDraft({selectedRomId:${c[0]}})">${esc(formatPrintChipOption(c, chipGroups.roms))}</button>`).join('')}
+        </div>
       </div>
     ` : ''}
   ` : '';
 
   const btHtml = d.showScanner ? `
-    <div style="margin-top:10px;border:0.5px solid var(--hairline-strong);border-radius:10px;overflow:hidden;background:var(--bg-surface);">
-      <div style="padding:8px 12px;background:var(--bg-canvas);font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;">
+    <div style="margin-top:8px;border:0.5px solid var(--hairline-strong);border-radius:10px;overflow:hidden;background:var(--bg-surface);">
+      <div style="padding:7px 10px;background:var(--bg-canvas);font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;">
         <span>附近蓝牙热敏打印机（BLE 演示）</span>
         <a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="updatePrintDraft({showScanner:false})">收起</a>
       </div>
@@ -2699,12 +2747,12 @@ function renderPrintBarcodeDialog(keepScroll = true) {
         ${DEMO_BT_PRINTERS.map(p => {
           const isCur = state.btPrinter && state.btPrinter.id === p.id;
           return `
-            <a href="javascript:;" class="weui-cell compact-cell" onclick="connectBluetoothPrinter('${p.id}')">
+            <a href="javascript:;" class="weui-cell compact-cell" style="padding:9px 12px!important;" onclick="connectBluetoothPrinter('${p.id}')">
               <div class="weui-cell__bd" style="min-width:0;">
-                <p class="model-name-txt" style="font-size:14px;">${esc(p.name)}</p>
-                <p class="model-meta-txt" style="font-size:12px;">${esc(p.proto)} · ${esc(p.width)} · 信号 ${esc(p.rssi)}</p>
+                <p class="model-name-txt" style="font-size:13.5px;">${esc(p.name)}</p>
+                <p class="model-meta-txt" style="font-size:11.5px;">${esc(p.proto)} · ${esc(p.width)} · 信号 ${esc(p.rssi)}</p>
               </div>
-              <div class="weui-cell__ft" style="font-size:12.5px;color:${isCur ? 'var(--brand)' : 'var(--link)'};font-weight:600;">${isCur ? '已连接' : '连接'}</div>
+              <div class="weui-cell__ft" style="font-size:12px;color:${isCur ? 'var(--brand)' : 'var(--link)'};font-weight:600;">${isCur ? '已连接' : '连接'}</div>
             </a>
           `;
         }).join('')}
@@ -2712,20 +2760,45 @@ function renderPrintBarcodeDialog(keepScroll = true) {
     </div>
   ` : `
     <div class="bt-printer-bar" onclick="updatePrintDraft({showScanner:true})">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
         <span class="bt-status-dot ${state.btPrinter ? 'is-on' : ''}"></span>
         <span style="color:${state.btPrinter ? 'var(--brand)' : 'var(--ink-2)'};display:inline-flex;">${SVG.bluetooth}</span>
-        <div style="min-width:0;">
-          <div style="font-size:13.5px;font-weight:600;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.btPrinter ? esc(state.btPrinter.name) : '未连接蓝牙打印机'}</div>
-          <div style="font-size:11.5px;color:var(--ink-3);">${state.btPrinter ? `已就绪 · ${esc(state.btPrinter.proto)} · ${state.btLabelSize}mm` : '点此搜索附近蓝牙热敏贴纸机'}</div>
-        </div>
+        <span style="font-size:13px;font-weight:600;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.btPrinter ? esc(state.btPrinter.name) : '未连接蓝牙打印机'}</span>
+        ${state.btPrinter ? `<span style="font-size:11.5px;color:var(--ink-3);white-space:nowrap;">· ${esc(state.btPrinter.proto)}</span>` : ''}
       </div>
-      <span style="font-size:12.5px;color:var(--link);font-weight:500;flex-shrink:0;">${state.btPrinter ? '切换 ›' : '搜设备 ›'}</span>
+      <span style="font-size:12px;color:var(--link);font-weight:500;flex-shrink:0;">${state.btPrinter ? '切换 ›' : '搜设备 ›'}</span>
     </div>
   `;
 
+  // If user already chose condition on Model Detail, don't repeat the condition/spec wall; show a 1-line summary with optional 重选
+  const summaryParts = [specLabel, condName].filter(Boolean);
+  const specCondHtml = (d.condPreselected && !d.editingBase) ? `
+    <div class="print-locked-strip">
+      <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">已选：<strong>${esc(summaryParts.join(' · ') || '默认')}</strong></span>
+      <a href="javascript:;" style="color:var(--link);text-decoration:none;font-size:12px;flex-shrink:0;" onclick="updatePrintDraft({editingBase:true})">修改</a>
+    </div>
+  ` : `
+    ${(d.editingBase && dims.hasSpec && dims.caps.length > 1) ? `
+      <div class="print-inline-row">
+        <span class="print-inline-key">规格</span>
+        <div class="print-inline-scroll">
+          ${dims.caps.slice(0, 10).map(c => `<button type="button" class="chip print-chip ${d.cap === c ? 'is-selected' : ''}" onclick="selectPrintCap('${esc(c)}')">${esc(c)}</button>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+    ${validCells.length ? `
+      <div class="print-inline-row">
+        <span class="print-inline-key">成色</span>
+        <div class="print-inline-scroll">
+          <button type="button" class="chip print-chip ${d.condIdx === -1 ? 'is-selected' : ''}" onclick="updatePrintDraft({condIdx:-1})">不标</button>
+          ${validCells.map(([ci]) => `<button type="button" class="chip print-chip ${d.condIdx === ci ? 'is-selected' : ''}" onclick="updatePrintDraft({condIdx:${ci}})">${esc(RAW.condNames[ci])}</button>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+
   openHalfDialog('蓝牙打印条码贴纸', `
-    <!-- 1. Real-Time Thermal Sticker Preview -->
+    <!-- 1. Compact Real-Time Thermal Sticker Preview -->
     <div class="label-preview-stage">
       <div class="thermal-sticker ${state.btLabelSize === '50x30' ? 'size-50' : ''}">
         <div class="thermal-top">
@@ -2746,64 +2819,46 @@ function renderPrintBarcodeDialog(keepScroll = true) {
           </div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3);">
-        <span>贴纸预览（${state.btLabelSize.replace('x', '×')}mm）</span>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);">
+        <span>贴纸 ${state.btLabelSize.replace('x', '×')}mm</span>
         <a href="javascript:;" style="color:var(--link);text-decoration:none;" onclick="state.btLabelSize=state.btLabelSize==='40x30'?'50x30':'40x30';renderPrintBarcodeDialog()">切换尺寸</a>
       </div>
     </div>
 
-    <!-- 2. Bluetooth Thermal Printer Status / Device Discovery -->
+    <!-- 2. Single-Line Bluetooth Printer Status / Discovery -->
     ${btHtml}
 
-    <!-- 3. Sticker Spec (when multi-spec) & Condition Options -->
-    ${dims.hasSpec && dims.caps.length > 1 ? `
-      <div class="print-sec-label"><span>贴纸规格</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${dims.caps.slice(0, 10).map(c => `<button type="button" class="chip chip-sm ${d.cap === c ? 'is-selected' : ''}" onclick="selectPrintCap('${esc(c)}')">${esc(c)}</button>`).join('')}
-      </div>
-    ` : ''}
-    ${validCells.length ? `
-      <div class="print-sec-label"><span>贴纸标注成色</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="chip chip-sm ${d.condIdx === -1 ? 'is-selected' : ''}" onclick="updatePrintDraft({condIdx:-1})">不标成色</button>
-        ${validCells.map(([ci]) => `<button type="button" class="chip chip-sm ${d.condIdx === ci ? 'is-selected' : ''}" onclick="updatePrintDraft({condIdx:${ci}})">${esc(RAW.condNames[ci])}</button>`).join('')}
-      </div>
-    ` : ''}
+    <!-- 3. Compact Inline Options (Skips already-selected condition!) -->
+    ${specCondHtml}
     ${chipPickerHtml}
 
-    <div style="margin-top:8px;">
-      ${chipVariants.length ? `
-        <label class="print-toggle-row">
-          <span>附带板型 / 芯片简标</span>
-          <input type="checkbox" ${d.includeChip ? 'checked' : ''} onchange="updatePrintDraft({includeChip:this.checked})" />
-        </label>
-      ` : ''}
-      <label class="print-toggle-row">
-        <span>贴纸上打印参考价（默认不印防外露）</span>
-        <input type="checkbox" ${d.includePrice ? 'checked' : ''} onchange="updatePrintDraft({includePrice:this.checked})" />
-      </label>
-      <div class="print-toggle-row" style="border-bottom:none;">
-        <span>打印份数</span>
-        <div class="print-copies-ctrl">
-          <button type="button" class="print-step-btn" aria-label="减少份数" onclick="updatePrintDraft({copies:Math.max(1,${d.copies}-1)})">−</button>
-          <span style="min-width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;">${d.copies} 张</span>
-          <button type="button" class="print-step-btn" aria-label="增加份数" onclick="updatePrintDraft({copies:Math.min(5,${d.copies}+1)})">+</button>
-        </div>
+    <!-- 4. Single-Line Toggles & Copies -->
+    <div class="print-ctrl-bar">
+      <div class="print-toggle-chips">
+        ${chipVariants.length ? `<button type="button" class="print-toggle-pill ${d.includeChip ? 'is-on' : ''}" onclick="updatePrintDraft({includeChip:${!d.includeChip}})">${d.includeChip ? '✓ ' : ''}印芯片</button>` : ''}
+        <button type="button" class="print-toggle-pill ${d.includePrice ? 'is-on' : ''}" onclick="updatePrintDraft({includePrice:${!d.includePrice}})">${d.includePrice ? '✓ ' : ''}印参考价</button>
+      </div>
+      <div class="print-copies-ctrl">
+        <button type="button" class="print-step-btn" aria-label="减少份数" onclick="updatePrintDraft({copies:Math.max(1,${d.copies}-1)})">−</button>
+        <span style="min-width:26px;text-align:center;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;">${d.copies}张</span>
+        <button type="button" class="print-step-btn" aria-label="增加份数" onclick="updatePrintDraft({copies:Math.min(5,${d.copies}+1)})">+</button>
       </div>
     </div>
 
-    <div class="print-sec-label" style="margin-top:4px;"><span>贴纸备注（可选，如缺卡托 / 无面容）</span></div>
-    <input type="text" class="contact-input" style="height:40px;font-size:14.5px;" maxlength="24" placeholder="输入简短现场备注（印在条码上方）" value="${esc(d.customNote)}" oninput="state.printDraft.customNote=this.value" onblur="renderPrintBarcodeDialog()" />
+    <!-- 5. Compact Optional Note -->
+    <input type="text" class="print-note-input" maxlength="24" placeholder="贴纸备注（选填，如缺卡托 / 无面容）" value="${esc(d.customNote)}" oninput="state.printDraft.customNote=this.value" onblur="renderPrintBarcodeDialog()" />
 
-    <div style="display:flex;gap:8px;margin-top:16px;">
-      ${state.btPrinter ? `<button type="button" class="ui-btn ui-btn-secondary" style="flex:0 0 auto;padding:10px 14px;" onclick="disconnectBluetoothPrinter()">断开</button>` : ''}
-      <button type="button" class="ui-btn ui-btn-primary" style="flex:1;gap:6px;" onclick="executeBluetoothPrint()">
+    <!-- 6. Primary Print Action (Visible in 1 Screen) -->
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      ${state.btPrinter ? `<button type="button" class="ui-btn ui-btn-secondary" style="flex:0 0 auto;min-height:42px;padding:8px 14px;" onclick="disconnectBluetoothPrinter()">断开</button>` : ''}
+      <button type="button" class="ui-btn ui-btn-primary" style="flex:1;min-height:42px;padding:8px 12px;gap:6px;" onclick="executeBluetoothPrint()">
         ${SVG.barcode}<span>${state.btPrinter ? `蓝牙打印（${d.copies} 张）` : '选择蓝牙打印机并打印'}</span>
       </button>
     </div>
   `);
   const hbNext = document.getElementById('halfBody');
   if (hbNext) hbNext.scrollTop = prevScroll;
+  attachHorizontalDragScroll();
 }
 
 function openConditionGuide(modelId) {
@@ -5067,7 +5122,7 @@ function renderConsole() {
 /* Enable silky horizontal mouse-drag & wheel-to-horizontal scrolling on all horizontal strips (fixes desktop left-swipe!) */
 function attachHorizontalDragScroll() {
   if (typeof document === 'undefined' || !document.querySelectorAll) return;
-  document.querySelectorAll('.series-scroll-track, .h-scroll-bar, .quotes-tabs').forEach(el => {
+  document.querySelectorAll('.series-scroll-track, .h-scroll-bar, .quotes-tabs, .print-inline-scroll').forEach(el => {
     if (el._hDragBound) return;
     el._hDragBound = true;
     let isDown = false, startX = 0, startLeft = 0, dragged = false;
