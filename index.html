@@ -3623,6 +3623,8 @@ function renderModelDetail() {
   })();
   detailBannerIdx = 0;
 
+  const visibleCells = cells.filter(([, baseVal, st]) => state.expired || st === 2 || st === 3 || (st === 0 && baseVal != null));
+
   const renderConditionCell = ([condIdx, baseVal, st]) => {
     const cname = RAW.condNames[condIdx];
     const amt = (st === 0 && baseVal != null && !state.expired) ? calcBookPrice(baseVal, book) : null;
@@ -3758,7 +3760,7 @@ function renderModelDetail() {
           </div>
 
           <div class="weui-cells">
-            ${cells.length ? cells.map(renderConditionCell).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
+            ${visibleCells.length ? visibleCells.map(renderConditionCell).join('') : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">当前规格组合暂无报价</span></div>`}
           </div>
         </div>
 
