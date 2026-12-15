@@ -911,59 +911,101 @@
   .detail-opr-bar .ui-btn-print { flex: 1; gap: 5px; padding: 10px 10px; }
   .detail-opr-bar .ui-btn-next { flex: 1.15; padding: 10px 10px; }
 
-  /* Bluetooth Thermal Marking Label Print Dialog (Text-Only High-Contrast Sticker, Single-Screen) */
+  /* Bluetooth Thermal Marking Label (203dpi Pure B&W Industrial Grid Layout, Single-Screen) */
   .label-preview-stage {
     background: var(--bg-canvas); border-radius: 10px; padding: 9px 10px 7px;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
   .thermal-sticker {
-    width: 100%; max-width: 266px; background: #FFFFFF;
-    border-radius: 7px; border: 1px dashed rgba(0, 0, 0, 0.24);
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
-    padding: 9px 11px 7px; box-sizing: border-box; color: #111111;
+    width: 100%; max-width: 264px; background: #FFFFFF;
+    border-radius: 8px; border: 1px dashed rgba(0, 0, 0, 0.22);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 6px; box-sizing: border-box; color: #111111;
   }
-  .thermal-sticker.size-50 { max-width: 298px; }
+  .thermal-sticker.size-50 { max-width: 300px; }
+  .thermal-frame {
+    border: 1.5px solid #111111; border-radius: 3px; overflow: hidden;
+    background: #FFFFFF;
+  }
   .thermal-top {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    background: #111111; color: #FFFFFF;
+    padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .thermal-model {
-    font-size: 15.5px; font-weight: 700; color: #111111; line-height: 1.25;
+    font-size: 14px; font-weight: 700; color: #FFFFFF; line-height: 1.25;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.01em;
   }
   .thermal-spec {
-    font-size: 12px; font-weight: 700; color: #111111; flex-shrink: 0;
-    border: 1.2px solid #111111; border-radius: 3px; padding: 0 5px; line-height: 1.35;
+    font-size: 11px; font-weight: 700; color: #111111; background: #FFFFFF;
+    flex-shrink: 0; border-radius: 2px; padding: 1px 5px; line-height: 1.25;
     font-variant-numeric: tabular-nums;
   }
-  .thermal-cond-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    margin-top: 5px;
+  .thermal-hero {
+    padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 28px; box-sizing: border-box;
+  }
+  .thermal-hero-left {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
   }
   .thermal-cond-badge {
-    font-size: 13.5px; font-weight: 700; color: #111111; line-height: 1.3;
+    font-size: 15.5px; font-weight: 800; color: #111111; line-height: 1.2;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .thermal-board-box {
+    display: inline-flex; align-items: center; flex-shrink: 0;
+    font-size: 10.5px; font-weight: 700; color: #111111;
+    border: 1.2px solid #111111; border-radius: 2px; padding: 1px 5px; line-height: 1.25;
+    white-space: nowrap;
   }
   .thermal-price {
-    font-size: 14px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; flex-shrink: 0;
+    font-size: 15px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums;
+    flex-shrink: 0; letter-spacing: -0.02em;
   }
-  .thermal-mid {
-    margin-top: 4px; font-size: 11.5px; color: #222222; line-height: 1.35;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .thermal-chip-sec {
+    border-top: 1px solid #111111; padding: 4px 8px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .thermal-cpu-line {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #111111; line-height: 1.25;
+    min-width: 0;
+  }
+  .thermal-ktag {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: #111111;
+    border-radius: 2px; padding: 0 3.5px; line-height: 1.4;
+  }
+  .thermal-cpu-val {
+    font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .thermal-chip-pick {
-    margin-top: 2px; font-size: 12px; font-weight: 700; color: #111111; line-height: 1.35;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+    font-size: 11.5px; font-weight: 700; color: #111111; line-height: 1.3;
+    min-width: 0; overflow: hidden;
   }
-  .thermal-foot {
-    margin-top: 6px; padding-top: 5px; border-top: 0.5px solid rgba(0, 0, 0, 0.16);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 11px; color: #333333; line-height: 1.3;
-  }
-  .thermal-note {
+  .thermal-chip-cell {
+    display: inline-flex; align-items: center; gap: 3px;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .thermal-chip-sep {
+    width: 1px; height: 10px; background: #111111; flex-shrink: 0;
+  }
+  .thermal-foot {
+    border-top: 1px solid #111111;
+    display: flex; align-items: stretch; font-size: 10.5px; color: #111111; line-height: 1.3;
+  }
+  .thermal-foot-left {
+    flex: 1; min-width: 0; padding: 4px 7px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .thermal-note {
+    font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .thermal-date {
-    flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #444444;
+    flex-shrink: 0; padding: 4px 7px; border-left: 1px solid #111111;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700; color: #111111; display: inline-flex; align-items: center;
   }
   .bt-printer-bar {
     margin-top: 8px; padding: 7px 10px; border-radius: 9px;
@@ -2643,29 +2685,32 @@ function renderPrintBarcodeDialog(keepScroll = true) {
   const chosenRom = chipGroups.roms.find(c => c[0] === d.selectedRomId) || null;
   const chosenCombo = chipGroups.combos.find(c => c[0] === d.selectedComboId) || null;
 
-  let chipShort = '';
-  let chipPickLine = '';
+  let boardLabel = '';
+  let cpuShort = '';
+  const pickedChipCells = [];
   if (d.includeChip && activeVariant) {
-    const bLabel = chipVariants.length > 1 ? getBoardVariantLabel(activeVariant) : deriveBoardTypeFromChips(vChips).name;
+    boardLabel = chipVariants.length > 1 ? getBoardVariantLabel(activeVariant) : deriveBoardTypeFromChips(vChips).name;
     const cpu = chipGroups.cpus[0];
-    chipShort = [bLabel, cpu ? (cpu[9] || cpu[2]).replace(/^Apple\s+/i, '') : ''].filter(Boolean).join(' · ');
-    const pickedParts = [];
+    cpuShort = cpu ? (cpu[9] || cpu[2]).replace(/^Apple\s+/i, '') : '';
     if (chosenCombo) {
       const code = chosenCombo[2].length <= 10 ? chosenCombo[2] : chosenCombo[2].slice(0, 10);
-      pickedParts.push(`合封:${chosenCombo[1]} ${code}`);
+      pickedChipCells.push({ k: '合封', v: `${chosenCombo[1]} ${code}`, raw: `合封:${chosenCombo[1]} ${code}` });
     } else {
-      if (chosenRam) pickedParts.push(`运存:${chosenRam[1]}`);
+      if (chosenRam) pickedChipCells.push({ k: '运存', v: chosenRam[1], raw: `运存:${chosenRam[1]}` });
       if (chosenRom) {
         const romCode = chosenRom[2].length <= 10 ? chosenRom[2] : chosenRom[2].slice(0, 10);
-        pickedParts.push(chosenRam ? `闪存:${chosenRom[1]}` : `闪存:${chosenRom[1]} ${romCode}`);
+        const val = chosenRam ? chosenRom[1] : `${chosenRom[1]} ${romCode}`;
+        pickedChipCells.push({ k: '闪存', v: val, raw: `闪存:${val}` });
       }
     }
-    if (pickedParts.length) chipPickLine = pickedParts.join(' · ');
   }
   const specLabel = [d.cap && d.cap !== '通用' ? d.cap : '', d.warranty].filter(Boolean).join(' ');
   const modelCode = m[5] && m[5].length ? stripInvisible(m[5][0]).split('/')[0].trim() : '';
-  const footLeft = d.customNote ? `注：${d.customNote}` : (modelCode ? `型号 ${modelCode}` : getBrandObj(m[2]).name);
+  const footTag = d.customNote ? '注' : (modelCode ? '型号' : '品牌');
+  const footText = d.customNote || modelCode || getBrandObj(m[2]).name;
   const todayStr = fmtLocalDate(new Date()).slice(5);
+  const showPriceOnLabel = d.includePrice && priceAmt != null;
+  const hasChipSection = Boolean(cpuShort || pickedChipCells.length);
 
   const chipPickerHtml = (d.includeChip && activeVariant && (chipVariants.length > 1 || chipGroups.rams.length > 1 || chipGroups.roms.length > 1 || chipGroups.combos.length > 1)) ? `
     ${chipVariants.length > 1 ? `
@@ -2766,24 +2811,41 @@ function renderPrintBarcodeDialog(keepScroll = true) {
   `;
 
   openHalfDialog('蓝牙打印标记贴纸', `
-    <!-- 1. Compact High-Contrast Text-Only Thermal Sticker Preview (No Barcode) -->
+    <!-- 1. Pure 203dpi B&W Industrial Grid Thermal Label Preview -->
     <div class="label-preview-stage">
       <div class="thermal-sticker ${state.btLabelSize === '50x30' ? 'size-50' : ''}">
-        <div class="thermal-top">
-          <span class="thermal-model">${esc(m[4])}</span>
-          ${specLabel ? `<span class="thermal-spec">${esc(specLabel)}</span>` : ''}
-        </div>
-        ${(condName || (d.includePrice && priceAmt != null)) ? `
-          <div class="thermal-cond-row">
-            <span class="thermal-cond-badge">${esc(condName || '待检核')}</span>
-            ${d.includePrice && priceAmt != null ? `<span class="thermal-price">¥${priceAmt}</span>` : ''}
+        <div class="thermal-frame">
+          <div class="thermal-top">
+            <span class="thermal-model">${esc(m[4])}</span>
+            ${specLabel ? `<span class="thermal-spec">${esc(specLabel)}</span>` : ''}
           </div>
-        ` : ''}
-        ${chipShort ? `<div class="thermal-mid">${esc(chipShort)}</div>` : ''}
-        ${chipPickLine ? `<div class="thermal-chip-pick">${esc(chipPickLine)}</div>` : ''}
-        <div class="thermal-foot">
-          <span class="thermal-note">${esc(footLeft)}</span>
-          <span class="thermal-date">${esc(todayStr)}</span>
+          <div class="thermal-hero">
+            <div class="thermal-hero-left">
+              <span class="thermal-cond-badge">${esc(condName || '待检核')}</span>
+              ${(showPriceOnLabel && boardLabel) ? `<span class="thermal-board-box">${esc(boardLabel)}</span>` : ''}
+            </div>
+            ${showPriceOnLabel
+              ? `<span class="thermal-price">¥${priceAmt}</span>`
+              : (boardLabel ? `<span class="thermal-board-box">${esc(boardLabel)}</span>` : '')
+            }
+          </div>
+          ${hasChipSection ? `
+            <div class="thermal-chip-sec">
+              ${cpuShort ? `<div class="thermal-cpu-line"><span class="thermal-ktag">CPU</span><span class="thermal-cpu-val">${esc(cpuShort)}</span></div>` : ''}
+              ${pickedChipCells.length ? `
+                <div class="thermal-chip-pick" data-summary="${esc(pickedChipCells.map(x => x.raw).join(' · '))}">
+                  ${pickedChipCells.map((x, i) => `${i > 0 ? '<span class="thermal-chip-sep"></span>' : ''}<span class="thermal-chip-cell"><span class="thermal-ktag">${esc(x.k)}</span><span>${esc(x.v)}</span></span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+          <div class="thermal-foot">
+            <div class="thermal-foot-left">
+              <span class="thermal-ktag">${esc(footTag)}</span>
+              <span class="thermal-note">${esc(footText)}</span>
+            </div>
+            <span class="thermal-date">${esc(todayStr)}</span>
+          </div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);">
