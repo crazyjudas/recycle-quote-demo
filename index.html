@@ -840,49 +840,22 @@
   .detail-quote-links a { color: var(--link); text-decoration: none; }
   .detail-quote-links a:active { opacity: 0.6; }
   .detail-quote-div { width: 0.5px; height: 10px; background: var(--hairline-strong); }
-  .detail-price-cell { padding: 10px 14px !important; min-height: 46px; box-sizing: border-box; cursor: pointer; transition: background-color 0.12s ease; }
-  .detail-price-cell:active { background: var(--bg-subtle); }
+  .detail-price-cell { padding: 11px 14px !important; min-height: 46px; box-sizing: border-box; transition: background-color 0.12s ease; }
+  .detail-price-cell.is-selectable { cursor: pointer; }
+  .detail-price-cell.is-selectable:active { background: var(--bg-subtle); }
+  .detail-price-cell.is-selected { background: var(--brand-tint); }
+  .detail-price-cell.is-selected .detail-cond-name { color: var(--brand); font-weight: 600; }
   .phone-screen .detail-price-cell .weui-cell__ft { padding-right: 0; max-width: none; }
   .detail-price-cell .weui-cell__ft::after { display: none !important; content: none !important; }
-  .detail-price-ft { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
-  .row-print-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    height: 28px; padding: 0 8px; border-radius: 6px;
-    border: 0.5px solid var(--hairline-strong);
-    background: var(--bg-subtle); color: var(--ink-1);
-    font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
-    cursor: pointer; flex-shrink: 0;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-  }
-  .row-print-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-  .row-print-btn:active { background: var(--brand-tint); border-color: var(--brand-border); color: var(--brand); }
-  .quotes-model-cell { padding: 10px 10px 10px 12px !important; cursor: pointer; transition: background-color 0.12s ease; }
-  .quotes-model-cell:active { background: var(--bg-subtle); }
-  .phone-screen .quotes-model-cell .weui-cell__ft { max-width: none; }
-  .quotes-row-ft { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; white-space: nowrap; }
-  .list-print-btn {
+  .detail-cond-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .detail-cond-dot {
+    width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid var(--hairline-strong); box-sizing: border-box;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 28px; padding: 0; border-radius: 6px;
-    border: 0.5px solid var(--hairline-strong);
-    background: var(--bg-subtle); color: var(--ink-1);
-    cursor: pointer; flex-shrink: 0;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    transition: all 0.12s ease;
   }
-  .list-print-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
-  .list-print-btn:active { background: var(--brand-tint); border-color: var(--brand-border); color: var(--brand); }
-  @media (max-width: 350px) {
-    .brand-rail { width: 80px; }
-    .brand-rail-item { padding: 10px 6px 10px 8px; gap: 5px; font-size: 13px; }
-    .quotes-model-cell { padding: 9px 8px 9px 10px !important; }
-    .quotes-model-cell .weui-cell__bd { padding-right: 4px; }
-    .quotes-model-cell .model-name-txt { font-size: 14px; }
-    .quotes-row-ft { gap: 5px; }
-    .quotes-model-cell .list-max-label { font-size: 10.5px; }
-    .quotes-model-cell .list-max-num { font-size: 14px; }
-    .list-print-btn { width: 26px; height: 26px; }
-    .list-print-btn svg { width: 13.5px; height: 13.5px; }
-    .detail-price-cell { padding: 10px 12px !important; }
-    .detail-price-ft { gap: 6px; }
+  .detail-price-cell.is-selected .detail-cond-dot {
+    border-color: var(--brand); background: var(--brand); color: #FFFFFF;
   }
   .detail-cond-name { font-size: var(--fs-body); font-weight: 500; color: var(--ink-1); line-height: 1.35; }
 
@@ -1678,6 +1651,7 @@ const state = {
   comboRomId: ((RAW.chips || []).find(c => c[3] === 'ufs') || [])[0] || 0,
   // Detail explicit confirmation state (NEVER silently assumed!)
   detailModelId: RAW.hotModelIds[1] || RAW.models[0][0],
+  selectedCondIdx: -1,
   specConfirmed: false,
   showMutedConds: false,
   selectedChipVariantIdx: 0,
@@ -2268,6 +2242,7 @@ function navigate(page, opts = {}) {
     state.detailModelId = opts.modelId;
     state.showMutedConds = false;
     state.selectedChipVariantIdx = 0;
+    state.selectedCondIdx = -1;
     const m = getModel(opts.modelId);
     const dims = parseModelDimensions(m);
     if (dims.hasSpec) {
@@ -2330,6 +2305,7 @@ function startNextPhone() {
   state.searchLimit = 40;
   state.selectedCap = '';
   state.selectedWarranty = '';
+  state.selectedCondIdx = -1;
   state.specConfirmed = false;
   state.preMatchedNotice = '';
   state.scrollPositions['search'] = 0;
@@ -3447,15 +3423,12 @@ function renderQuotes() {
 
 function renderCompactModelRow(m) {
   return `
-    <div class="weui-cell compact-cell quotes-model-cell" role="button" tabindex="0" onclick="navigate('model-detail', { modelId:${m[0]} })">
+    <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="navigate('model-detail', { modelId:${m[0]} })">
       <div class="weui-cell__bd" style="min-width:0;">
         <p class="model-name-txt">${esc(m[4])}</p>
       </div>
-      <div class="weui-cell__ft quotes-row-ft">
-        ${renderListMaxPriceHtml(m)}
-        <button type="button" class="list-print-btn" aria-label="打印 ${esc(m[4])} 条码" title="打印条码" onclick="event.stopPropagation();openPrintBarcodeDialog(${m[0]})">${SVG.barcode}</button>
-      </div>
-    </div>
+      <div class="weui-cell__ft">${renderListMaxPriceHtml(m)}</div>
+    </a>
   `;
 }
 function keepInBrandFocus() {
@@ -4333,9 +4306,16 @@ function renderModelDetail() {
 
   const visibleCells = cells.filter(([, baseVal, st]) => state.expired || st === 2 || st === 3 || (st === 0 && baseVal != null));
 
+  const validVisibleCondSet = new Set(visibleCells.filter(([, baseVal, st]) => !state.expired && st === 0 && baseVal != null).map(([ci]) => ci));
+  const activeCondIdx = validVisibleCondSet.has(state.selectedCondIdx) ? state.selectedCondIdx : -1;
+  const activeCondName = activeCondIdx >= 0 ? RAW.condNames[activeCondIdx] : '';
+  const printBtnLabel = activeCondName ? `打印·${activeCondName.length > 5 ? activeCondName.slice(0, 5) : activeCondName}` : '打印条码';
+
   const renderConditionCell = ([condIdx, baseVal, st]) => {
     const cname = RAW.condNames[condIdx];
     const amt = (st === 0 && baseVal != null && !state.expired) ? calcBookPrice(baseVal, book) : null;
+    const isSelectable = !state.expired && st === 0 && amt !== null;
+    const isSelected = isSelectable && activeCondIdx === condIdx;
     let ftHtml = '';
     if (state.expired) {
       ftHtml = `<span class="state-tag state-tag_expired">已过期</span>`;
@@ -4346,17 +4326,20 @@ function renderModelDetail() {
     } else if (st === 1 || amt === null) {
       ftHtml = `<span class="state-tag state-tag_muted">暂无报价</span>`;
     } else {
-      ftHtml = `
-        <span class="price-val">${fmtPriceHtml(amt)}</span>
-        <button type="button" class="row-print-btn" aria-label="打印 ${esc(cname)} 条码贴纸" title="打印此档条码贴纸" onclick="event.stopPropagation();openPrintBarcodeDialog(${m[0]}, ${condIdx})">${SVG.barcode}<span>打印</span></button>
-      `;
+      ftHtml = `<span class="price-val">${fmtPriceHtml(amt)}</span>`;
     }
+    const clickAttr = isSelectable
+      ? `role="button" tabindex="0" aria-pressed="${isSelected}" onclick="selectDetailCondition(${condIdx})"`
+      : (st === 3 && !state.expired ? `role="button" tabindex="0" onclick="openCustomerFocusCard(${m[0]}, -1, true)"` : '');
     return `
-      <div class="weui-cell detail-price-cell" role="button" tabindex="0" onclick="openCustomerFocusCard(${m[0]}, ${condIdx}, false)">
+      <div class="weui-cell detail-price-cell ${isSelectable || (st === 3 && !state.expired) ? 'is-selectable' : ''} ${isSelected ? 'is-selected' : ''}" ${clickAttr}>
         <div class="weui-cell__bd" style="min-width:0;">
-          <p class="detail-cond-name">${esc(cname)}</p>
+          <div class="detail-cond-row">
+            ${isSelectable ? `<span class="detail-cond-dot" aria-hidden="true">${isSelected ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span>` : ''}
+            <p class="detail-cond-name">${esc(cname)}</p>
+          </div>
         </div>
-        <div class="weui-cell__ft detail-price-ft">${ftHtml}</div>
+        <div class="weui-cell__ft">${ftHtml}</div>
       </div>
     `;
   };
@@ -4461,7 +4444,7 @@ function renderModelDetail() {
           <div class="detail-quote-hd">
             <div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               <span class="detail-quote-title">成色报价</span>
-              <span class="detail-quote-hint">点档展示</span>
+              <span class="detail-quote-hint">点选可打码</span>
             </div>
             <div class="detail-quote-links">
               <a href="javascript:;" onclick="openConditionGuide(${m[0]})">判级说明</a>
@@ -4491,7 +4474,7 @@ function renderModelDetail() {
 
       <div class="detail-opr-bar">
         <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-back" onclick="goBack()">返回</a>
-        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]})">${SVG.barcode}<span>打印条码</span></a>
+        <a href="javascript:;" class="ui-btn ui-btn-secondary ui-btn-print" onclick="openPrintBarcodeDialog(${m[0]}, ${activeCondIdx})">${SVG.barcode}<span>${esc(printBtnLabel)}</span></a>
         <a href="javascript:;" class="ui-btn ui-btn-primary ui-btn-next" onclick="startNextPhone()">下一台</a>
       </div>
     </div>
@@ -4509,6 +4492,10 @@ function selectChipVariant(idx) {
   state.selectedChipVariantIdx = idx;
   renderDetailKeepScroll();
 }
+function selectDetailCondition(condIdx) {
+  state.selectedCondIdx = (state.selectedCondIdx === condIdx ? -1 : condIdx);
+  renderDetailKeepScroll();
+}
 function toggleMutedConds() {
   state.showMutedConds = !state.showMutedConds;
   renderDetailKeepScroll();
@@ -4518,6 +4505,7 @@ function selectSiblingModel(targetModelId) {
   state.detailModelId = targetModelId;
   state.selectedCap = '';
   state.selectedWarranty = '';
+  state.selectedCondIdx = -1;
   state.showMutedConds = false;
   state.selectedChipVariantIdx = 0;
   if (state.recent[0] && SIBLING_SPEC_MAP[state.recent[0].modelId] && SIBLING_SPEC_MAP[targetModelId]) {
@@ -4572,6 +4560,7 @@ function selectCap(c) {
   const m = getModel(state.detailModelId);
   const dims = parseModelDimensions(m);
   state.selectedCap = c;
+  state.selectedCondIdx = -1;
   if (dims.warranties.length && !dims.skuMap.has(`${c}||${state.selectedWarranty}`)) {
     state.selectedWarranty = dims.skuMap.has(`${c}||无保`)
       ? '无保'
@@ -4589,6 +4578,7 @@ function selectWarranty(w) {
   const m = getModel(state.detailModelId);
   const dims = parseModelDimensions(m);
   state.selectedWarranty = w;
+  state.selectedCondIdx = -1;
   if (dims.caps.length && !dims.skuMap.has(`${state.selectedCap}||${w}`)) {
     state.selectedCap = dims.caps.find(c => dims.skuMap.has(`${c}||${w}`)) || dims.caps[0];
   }
