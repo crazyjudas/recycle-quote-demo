@@ -1154,6 +1154,66 @@
   .ctrl-btn.danger { border-color: rgba(248,113,113,0.45); color: #FCA5A5; }
   .state-pre { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5; color: #CBD5E1; white-space: pre-wrap; }
 
+  /* Price Setting Page (收机价设置) */
+  .ps-card { background: var(--bg-surface); border-radius: var(--radius-card); padding: 14px; margin: 10px 12px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .ps-sec-title { font-size: 14px; font-weight: 700; color: var(--ink-1); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .ps-sec-sub { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+  .ps-base-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ps-base-opt {
+    position: relative; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    background: var(--bg-surface); text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .ps-base-opt.active { border-color: var(--brand); background: #F0FAF4; }
+  .ps-base-name { font-size: 15px; font-weight: 700; color: var(--ink-1); line-height: 1.3; padding-right: 18px; }
+  .ps-base-opt.active .ps-base-name { color: var(--brand); }
+  .ps-base-desc { font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.35; }
+  .ps-base-check {
+    position: absolute; top: 9px; right: 9px; width: 17px; height: 17px; border-radius: 50%;
+    border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: transparent; background: #FFF;
+  }
+  .ps-base-opt.active .ps-base-check { border-color: var(--brand); background: var(--brand); color: #FFF; }
+  .ps-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg-subtle); border-radius: 9px; padding: 3px; margin-bottom: 12px; }
+  .ps-seg-btn {
+    border: none; background: transparent; border-radius: 7px; padding: 8px 6px;
+    font-size: 13.5px; font-weight: 500; color: var(--ink-2); cursor: pointer;
+  }
+  .ps-seg-btn.active { background: var(--bg-surface); color: var(--ink-1); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .ps-stepper {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-canvas); border-radius: 10px; padding: 6px;
+  }
+  .ps-step-btn {
+    width: 42px; height: 40px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg-surface); font-size: 20px; font-weight: 600; color: var(--ink-1);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ps-step-btn:active { background: var(--bg-subtle); }
+  .ps-step-input-wrap { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+  .ps-step-input {
+    width: 84px; text-align: center; font-size: 22px; font-weight: 700; color: var(--ink-1);
+    border: none; background: transparent; font-variant-numeric: tabular-nums; outline: none;
+  }
+  .ps-step-unit { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .ps-quick-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .ps-quick-chip {
+    border: 1px solid var(--line); background: var(--bg-surface); color: var(--ink-1);
+    border-radius: 16px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .ps-quick-chip.active { border-color: var(--brand); background: #F0FAF4; color: var(--brand); font-weight: 600; }
+  .ps-round-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--line); flex-wrap: wrap; }
+  .ps-preview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ps-preview-table th { font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: left; padding: 0 0 8px; border-bottom: 0.5px solid var(--line); }
+  .ps-preview-table th:not(:first-child), .ps-preview-table td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ps-preview-table td { padding: 9px 0; border-bottom: 0.5px solid rgba(0,0,0,0.06); color: var(--ink-1); vertical-align: middle; }
+  .ps-preview-table tr:last-child td { border-bottom: none; padding-bottom: 2px; }
+  .ps-preview-model { font-weight: 600; font-size: 13.5px; color: var(--ink-1); }
+  .ps-preview-spec { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+  .ps-preview-ref { color: var(--ink-2); font-size: 13.5px; }
+  .ps-preview-buy { color: var(--price-red); font-size: 15.5px; font-weight: 700; }
+  .ps-actions { padding: 14px 12px 26px; display: flex; flex-direction: column; gap: 9px; }
+  .ps-sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
   /* Accessibility & Large-Font Adaptations */
   .phone-screen button, .phone-screen input, .phone-screen textarea { font-family: inherit; }
   .phone-screen :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -1283,7 +1343,7 @@
         <button class="ctrl-btn" id="btnOffline" onclick="toggleOffline()">断网：历史报价</button>
         <button class="ctrl-btn" id="btnExpired" onclick="toggleExpired()">模拟报价已过期</button>
         <button class="ctrl-btn" onclick="simulateLivePriceUpdate()">后台调价 (+100)</button>
-        <button class="ctrl-btn danger" onclick="simulateRevokeStallBook()">撤回「摆摊收机价」</button>
+        <button class="ctrl-btn danger" onclick="simulateRevokeStallBook()">撤回「收机价」</button>
         <button class="ctrl-btn" onclick="simulateReferralRegister()">扫码一级推荐</button>
         <button class="ctrl-btn active" id="btnW375" onclick="setViewport(375)">375px</button>
         <button class="ctrl-btn" id="btnW320" onclick="setViewport(320)">320px</button>
@@ -1495,7 +1555,7 @@ const PERM_PRESETS = {
       loggedIn: true, invited: true, accessExpireAt: addDaysFromNow(30),
       nickname: '阿强收机摊', inviteCode: 'AQ8829', invitedBy: '老陈二手(LC2018)', invitedByCode: 'LC2018',
       canManageContact: true, contactName: '阿强收机摊', contactPhone: '13922886699', contactWechatQr: 'demo_qr_aq', showContactToInvitees: true,
-      allowPublicBooks: true, grantedBookIds: ['stall_buy', 'vip_buy'], preferredBookId: 'channel',
+      allowPublicBooks: true, grantedBookIds: ['recommended', 'stall_buy'], preferredBookId: 'channel',
       referrals: [
         { nickname: '小*华', createdAt: '2026-11-24 18:22' },
         { nickname: '深*龙哥', createdAt: '2026-11-23 11:05' },
@@ -1787,7 +1847,98 @@ const state = {
   feedbackText: '',
   feedbackImages: [],
   feedbackSubmitted: false,
+  // User-configurable 收机价 (stall_buy) rule
+  stallBuyConfig: {
+    baseBookId: 'channel',
+    adjustMode: 'percent',
+    adjustValue: -12,
+    roundUnit: 10,
+  },
+  stallBuyDraft: null,
 };
+
+const DEFAULT_STALL_BUY_CONFIG = {
+  baseBookId: 'channel',
+  adjustMode: 'percent',
+  adjustValue: -12,
+  roundUnit: 10,
+};
+
+function sanitizeStallBuyConfig(rawCfg) {
+  const c = Object.assign({}, DEFAULT_STALL_BUY_CONFIG, rawCfg || {});
+  const baseBookId = c.baseBookId === 'recommended' ? 'recommended' : 'channel';
+  const adjustMode = c.adjustMode === 'fixed' ? 'fixed' : 'percent';
+  let adjustValue = Number(c.adjustValue);
+  if (!Number.isFinite(adjustValue)) adjustValue = adjustMode === 'fixed' ? -100 : -12;
+  adjustValue = adjustMode === 'fixed'
+    ? Math.max(-3000, Math.min(1000, Math.round(adjustValue)))
+    : Math.max(-50, Math.min(20, Math.round(adjustValue)));
+  const roundUnit = [1, 5, 10].includes(Number(c.roundUnit)) ? Number(c.roundUnit) : 10;
+  return { baseBookId, adjustMode, adjustValue, roundUnit };
+}
+function saveStallBuyConfigStorage() {
+  try { localStorage.setItem('recycle_stall_buy_config', JSON.stringify(state.stallBuyConfig)); } catch (e) {}
+}
+function loadStallBuyConfigStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('recycle_stall_buy_config') || 'null');
+    if (saved && typeof saved === 'object') {
+      state.stallBuyConfig = sanitizeStallBuyConfig(saved);
+    }
+  } catch (e) {}
+}
+function canConfigureStallBuy() {
+  return Boolean(state.user.loggedIn && getAuthorizedBooks().some(b => b.id === 'stall_buy'));
+}
+function getBaseBookLabel(baseBookId) {
+  const b = (RAW.priceBooks || []).find(x => x.id === baseBookId);
+  return b ? b.name : (baseBookId === 'recommended' ? '推荐价' : '渠道参考价');
+}
+function formatStallBuySummary(cfg = state.stallBuyConfig) {
+  const c = sanitizeStallBuyConfig(cfg);
+  const baseName = getBaseBookLabel(c.baseBookId);
+  let adjTxt = '与基准一致';
+  if (c.adjustMode === 'percent') {
+    if (c.adjustValue < 0) adjTxt = `下调 ${Math.abs(c.adjustValue)}%`;
+    else if (c.adjustValue > 0) adjTxt = `上浮 ${c.adjustValue}%`;
+  } else {
+    if (c.adjustValue < 0) adjTxt = `减 ${Math.abs(c.adjustValue)} 元`;
+    else if (c.adjustValue > 0) adjTxt = `加 ${c.adjustValue} 元`;
+  }
+  return `按${baseName} · ${adjTxt}`;
+}
+function calcFactorPrice(baseVal, factor) {
+  if (baseVal == null) return null;
+  if (factor === 1.0) return baseVal;
+  const raw = baseVal * factor;
+  return baseVal < 50 ? Math.max(1, Math.round(raw)) : Math.max(10, Math.round(raw / 10) * 10);
+}
+function calcRefBasePrice(baseVal, baseBookId) {
+  if (baseVal == null) return null;
+  if (baseBookId === 'recommended') {
+    const recBook = (RAW.priceBooks || []).find(b => b.id === 'recommended');
+    return calcFactorPrice(baseVal, recBook ? recBook.factor : 0.95);
+  }
+  return baseVal;
+}
+function calcStallBuyFromConfig(baseVal, cfg = state.stallBuyConfig) {
+  if (baseVal == null) return null;
+  const c = sanitizeStallBuyConfig(cfg);
+  const refVal = calcRefBasePrice(baseVal, c.baseBookId);
+  if (refVal == null) return null;
+  const raw = c.adjustMode === 'fixed'
+    ? (refVal + c.adjustValue)
+    : (refVal * (1 + c.adjustValue / 100));
+  let rounded;
+  if (c.roundUnit === 10) {
+    rounded = refVal < 50 ? Math.round(raw) : Math.round(raw / 10) * 10;
+  } else if (c.roundUnit === 5) {
+    rounded = Math.round(raw / 5) * 5;
+  } else {
+    rounded = Math.round(raw);
+  }
+  return Math.max(1, rounded);
+}
 
 function getAuthorizedBooks() {
   return RAW.priceBooks.filter(b => {
@@ -1807,10 +1958,10 @@ function getActiveBook() {
 }
 function calcBookPrice(baseVal, book) {
   if (baseVal == null || !book) return null;
-  if (book.factor === 1.0) return baseVal + state.priceOffset;
-  const raw = baseVal * book.factor;
-  const adj = baseVal < 50 ? Math.max(1, Math.round(raw)) : Math.max(10, Math.round(raw / 10) * 10);
-  return adj + state.priceOffset;
+  if (book.id === 'stall_buy') {
+    return calcStallBuyFromConfig(baseVal, state.stallBuyConfig) + state.priceOffset;
+  }
+  return calcFactorPrice(baseVal, book.factor) + state.priceOffset;
 }
 /* V0.6 Chip Helpers: Zero-redundancy derivation from chip.chip_type / bga_balls / ram_gb / rom_gb */
 function getChip(id) { return CHIPS_BY_ID.get(id) || null; }
@@ -3120,6 +3271,7 @@ function renderChrome() {
     'model-detail': { title: '机型报价', tab: false, white: true },
     'recent': { title: '最近查询', tab: false, white: true },
     'feedback': { title: '反馈与建议', tab: false, white: true },
+    'price-setting': { title: '收机价设置', tab: false, white: true },
   }[state.page];
 
   navWrap.className = 'wx-nav-wrap' + (meta.white ? ' nav-white' : '');
@@ -5050,6 +5202,15 @@ function renderMine() {
             <div class="weui-cell__ft" style="font-size:13.5px;color:var(--brand);font-weight:500;">${esc(activeBook.name)}</div>
           </a>
         ` : ''}
+        ${canConfigureStallBuy() ? `
+          <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openPriceSettingPage()">
+            <div class="weui-cell__bd">
+              <p class="model-name-txt">收机价设置</p>
+              <p class="model-meta-txt">${esc(formatStallBuySummary())}</p>
+            </div>
+            <div class="weui-cell__ft" style="font-size:13px;color:var(--link);font-weight:500;">设置</div>
+          </a>
+        ` : ''}
         <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="navigate('recent')">
           <div class="weui-cell__bd"><p class="model-name-txt">最近查询</p></div>
           <div class="weui-cell__ft" style="font-size:13px;color:var(--ink-2);">${state.recent.length} 条</div>
@@ -5070,6 +5231,201 @@ function renderMine() {
     </div>
 
     ${u.loggedIn ? `<div style="padding:18px 12px 28px;"><a href="javascript:;" class="ui-btn ui-btn-block" style="background:var(--bg-surface);color:var(--ink-2);font-weight:500;" onclick="logoutWeChat()">退出登录</a></div>` : ''}
+  `;
+}
+
+function openPriceSettingPage() {
+  if (!canConfigureStallBuy()) {
+    showToptips('当前账号暂无收机价设置权限', 'warn');
+    return;
+  }
+  state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
+  navigate('price-setting');
+}
+function getPriceSettingDraft() {
+  if (!state.stallBuyDraft) state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
+  return state.stallBuyDraft;
+}
+function setPriceSettingBase(baseBookId) {
+  const d = getPriceSettingDraft();
+  d.baseBookId = baseBookId === 'recommended' ? 'recommended' : 'channel';
+  render();
+}
+function setPriceSettingMode(mode) {
+  const d = getPriceSettingDraft();
+  if (d.adjustMode === mode) return;
+  d.adjustMode = mode === 'fixed' ? 'fixed' : 'percent';
+  d.adjustValue = d.adjustMode === 'fixed' ? -100 : -12;
+  render();
+}
+function stepPriceSettingValue(delta) {
+  const d = getPriceSettingDraft();
+  const next = sanitizeStallBuyConfig({ ...d, adjustValue: Number(d.adjustValue || 0) + delta });
+  d.adjustValue = next.adjustValue;
+  render();
+}
+function setPriceSettingValue(val) {
+  const d = getPriceSettingDraft();
+  const num = Number(val);
+  if (!Number.isFinite(num)) return;
+  const next = sanitizeStallBuyConfig({ ...d, adjustValue: num });
+  d.adjustValue = next.adjustValue;
+  render();
+}
+function setPriceSettingRound(unit) {
+  const d = getPriceSettingDraft();
+  d.roundUnit = [1, 5, 10].includes(Number(unit)) ? Number(unit) : 10;
+  render();
+}
+function savePriceSetting(switchToBuy = true) {
+  if (!canConfigureStallBuy()) return false;
+  state.stallBuyConfig = sanitizeStallBuyConfig(getPriceSettingDraft());
+  state.stallBuyDraft = { ...state.stallBuyConfig };
+  saveStallBuyConfigStorage();
+  if (switchToBuy && getAuthorizedBooks().some(b => b.id === 'stall_buy')) {
+    state.user.preferredBookId = 'stall_buy';
+    showToptips('已保存并切换为「收机价」', 'success');
+  } else {
+    showToptips('收机价规则已保存', 'success');
+  }
+  goBack();
+  return true;
+}
+function resetPriceSettingDraft() {
+  state.stallBuyDraft = { ...DEFAULT_STALL_BUY_CONFIG };
+  showToptips('已恢复默认规则（渠道参考价下调 12%）', 'info');
+  render();
+}
+function getPriceSettingPreviewRows(cfg) {
+  const picks = [
+    RAW.models.find(m => m[1] === 0 && getBrandObj(m[2]).name === '苹果' && m[4].toLowerCase().includes('16 pro max')),
+    RAW.models.find(m => m[1] === 0 && getBrandObj(m[2]).name === '华为' && m[4].toLowerCase().includes('mate 70')),
+    RAW.models.find(m => m[1] === 1 && m[4].includes('红米Note11 5G')) || RAW.models.find(m => m[1] === 1 && getBrandObj(m[2]).name === '红米'),
+  ].filter(Boolean);
+  const rows = [];
+  for (const m of picks) {
+    let bestBase = null, bestSpec = '';
+    for (const s of (m[7] || [])) {
+      for (const c of (s[1] || [])) {
+        if (c[2] === 0 && c[1] != null && (bestBase == null || c[1] > bestBase)) {
+          bestBase = c[1];
+          bestSpec = s[0] || RAW.condNames[c[0]] || '';
+        }
+      }
+    }
+    if (bestBase == null) continue;
+    const refVal = calcRefBasePrice(bestBase, cfg.baseBookId) + state.priceOffset;
+    const buyVal = calcStallBuyFromConfig(bestBase, cfg) + state.priceOffset;
+    rows.push({ name: m[4], spec: bestSpec, refVal, buyVal });
+  }
+  return rows;
+}
+function renderPriceSetting() {
+  if (!canConfigureStallBuy()) {
+    return `<div class="ps-card" style="text-align:center;padding:28px 16px;color:var(--ink-2);">当前账号暂无收机价设置权限</div>`;
+  }
+  const d = getPriceSettingDraft();
+  const isPct = d.adjustMode === 'percent';
+  const stepAmt = isPct ? 1 : 10;
+  const quickVals = isPct ? [-5, -8, -10, -12, -15, -20, 0] : [-30, -50, -100, -150, -200, -300, 0];
+  const baseLabel = getBaseBookLabel(d.baseBookId);
+  const previewRows = getPriceSettingPreviewRows(d);
+  const activeBook = getActiveBook();
+  const primaryLabel = activeBook && activeBook.id === 'stall_buy' ? '保存收机价设置' : '保存并切换为收机价';
+
+  return `
+    <div class="ps-card">
+      <div class="ps-sec-title">
+        <span>1. 选择基准价</span>
+        <span class="ps-sec-sub">收机价以此为基础换算</span>
+      </div>
+      <div class="ps-base-grid">
+        <button type="button" class="ps-base-opt ${d.baseBookId === 'channel' ? 'active' : ''}" onclick="setPriceSettingBase('channel')">
+          <span class="ps-base-check">✓</span>
+          <div class="ps-base-name">渠道参考价</div>
+          <div class="ps-base-desc">数码回收网原价</div>
+        </button>
+        <button type="button" class="ps-base-opt ${d.baseBookId === 'recommended' ? 'active' : ''}" onclick="setPriceSettingBase('recommended')">
+          <span class="ps-base-check">✓</span>
+          <div class="ps-base-name">推荐价</div>
+          <div class="ps-base-desc">平台建议回收价</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="ps-card">
+      <div class="ps-sec-title">
+        <span>2. 设置调整幅度</span>
+        <span class="ps-sec-sub">${esc(formatStallBuySummary(d))}</span>
+      </div>
+      <div class="ps-seg">
+        <button type="button" class="ps-seg-btn ${isPct ? 'active' : ''}" onclick="setPriceSettingMode('percent')">按比例（%）</button>
+        <button type="button" class="ps-seg-btn ${!isPct ? 'active' : ''}" onclick="setPriceSettingMode('fixed')">按固定金额（元）</button>
+      </div>
+      <div class="ps-stepper">
+        <button type="button" class="ps-step-btn" aria-label="减少" onclick="stepPriceSettingValue(${-stepAmt})">−</button>
+        <div class="ps-step-input-wrap">
+          <input id="priceSettingValInput" type="number" class="ps-step-input" value="${d.adjustValue}"
+            min="${isPct ? -50 : -3000}" max="${isPct ? 20 : 1000}" step="${stepAmt}"
+            onchange="setPriceSettingValue(this.value)" />
+          <span class="ps-step-unit">${isPct ? '%' : '元'}</span>
+        </div>
+        <button type="button" class="ps-step-btn" aria-label="增加" onclick="stepPriceSettingValue(${stepAmt})">+</button>
+      </div>
+      <div class="ps-quick-row">
+        ${quickVals.map(v => {
+          const lbl = v === 0 ? '同基准' : (isPct ? `${v}%` : `${v}元`);
+          return `<button type="button" class="ps-quick-chip ${d.adjustValue === v ? 'active' : ''}" onclick="setPriceSettingValue(${v})">${lbl}</button>`;
+        }).join('')}
+      </div>
+      <div class="ps-round-row">
+        <span style="font-size:13px;color:var(--ink-2);font-weight:500;">取整方式</span>
+        <div style="display:flex;gap:6px;">
+          ${[[10, '按10元'], [5, '按5元'], [1, '精确到1元']].map(([u, lbl]) => `
+            <button type="button" class="ps-quick-chip ${d.roundUnit === u ? 'active' : ''}" onclick="setPriceSettingRound(${u})">${lbl}</button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="ps-card">
+      <div class="ps-sec-title">
+        <span>3. 实时试算效果</span>
+        <span class="ps-sec-sub">随调随看</span>
+      </div>
+      <table class="ps-preview-table">
+        <thead>
+          <tr>
+            <th>代表机型</th>
+            <th>${esc(baseLabel)}</th>
+            <th>收机价</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${previewRows.map(r => `
+            <tr>
+              <td>
+                <div class="ps-preview-model">${esc(r.name)}</div>
+                ${r.spec ? `<div class="ps-preview-spec">${esc(r.spec)}</div>` : ''}
+              </td>
+              <td class="ps-preview-ref">¥${Number(r.refVal).toLocaleString('zh-CN')}</td>
+              <td class="ps-preview-buy">¥${Number(r.buyVal).toLocaleString('zh-CN')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:10px;font-size:12px;color:var(--ink-3);line-height:1.45;">
+        说明：实际查价页仅展示当前生效方案的单一价格，不会向客户暴露基准价与调价比例。
+      </div>
+    </div>
+
+    <div class="ps-actions">
+      <button type="button" class="ui-btn ui-btn-primary ui-btn-block" onclick="savePriceSetting(true)">${primaryLabel}</button>
+      <div class="ps-sub-actions">
+        <button type="button" class="ui-btn ui-btn-secondary" onclick="savePriceSetting(false)">仅保存规则</button>
+        <button type="button" class="ui-btn ui-btn-secondary" onclick="resetPriceSettingDraft()">恢复默认</button>
+      </div>
+    </div>
   `;
 }
 
@@ -5153,7 +5509,7 @@ function simulateLivePriceUpdate() {
 }
 function simulateRevokeStallBook() {
   const idx = state.user.grantedBookIds.indexOf('stall_buy');
-  if (idx === -1) { showToptips('当前账号无「摆摊收机价」权限', 'info'); return; }
+  if (idx === -1) { showToptips('当前账号无「收机价」权限', 'info'); return; }
   state.user.grantedBookIds.splice(idx, 1);
   const wasUsingRevoked = state.user.preferredBookId === 'stall_buy';
   if (wasUsingRevoked) {
@@ -5163,7 +5519,7 @@ function simulateRevokeStallBook() {
     closeHalfDialog();
     showToptips('价目权限已撤回，已自动退出客户展示卡并降级默认价格', 'warn');
   } else {
-    showToptips('后台已收回「摆摊收机价」，自动降级默认价目表', 'warn');
+    showToptips('后台已收回「收机价」，自动降级默认价目表', 'warn');
   }
   render();
 }
@@ -5273,6 +5629,7 @@ function render() {
     'index': renderIndex, 'quotes': renderQuotes, 'mine': renderMine,
     'search': renderSearch, 'model-detail': renderModelDetail,
     'recent': renderRecent, 'feedback': renderFeedback,
+    'price-setting': renderPriceSetting,
   };
   document.getElementById('pageBody').innerHTML = map[state.page]();
   if (state.page === 'quotes') {
@@ -5295,12 +5652,14 @@ function render() {
   renderConsole();
 }
 
+loadStallBuyConfigStorage();
 if (typeof location !== 'undefined' && typeof document !== 'undefined') {
   const sp = new URLSearchParams(location.search || '');
   if (document.body && sp.get('debug') === '1') {
     document.body.classList.add('show-debug');
   }
   const reqId = Number(sp.get('modelId'));
+  const reqPage = (sp.get('page') || '').trim();
   const forceGate = sp.get('gate') === '1';
   if (forceGate) {
     state.presetKey = 'uninvited_guest';
@@ -5309,6 +5668,13 @@ if (typeof location !== 'undefined' && typeof document !== 'undefined') {
   } else if (reqId && RAW.models.some(m => m[0] === reqId)) {
     state.historyStack = ['index'];
     navigate('model-detail', { modelId: reqId, skipRecent: true });
+  } else if (reqPage === 'price-setting' || reqPage === 'mine') {
+    state.historyStack = reqPage === 'price-setting' ? ['mine'] : [];
+    if (reqPage === 'price-setting') {
+      state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
+    }
+    state.page = reqPage;
+    render();
   } else {
     // Restore saved invite session in browser; first-time uninvited browser visitors see the Invite Gate!
     let restored = false;
