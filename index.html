@@ -2102,7 +2102,7 @@ function openChipFocusCard(chipId) {
           <span style="font-size:14px;color:var(--ink-2);margin-left:3px;">${unitLabel}</span>
         ` : `<div style="font-size:20px;font-weight:700;color:var(--link);">${state.expired ? '报价已过期' : (isCpu ? '随整机 / 套件人工核价' : '暂无可用报价')}</div>`}
       </div>
-      <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · 更新于 ${RAW.snapshotDate} 09:00</div>
+      <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · ${c[10] === 'demo' ? '演示参考价' : (c[10] === 'manual' ? '自有核定价' : `快照 ${RAW.chipSnapshotDate || RAW.snapshotDate}`)}</div>
     </div>
     ${c[8] ? `
       <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
@@ -2139,11 +2139,11 @@ function openCoverComboFocusCard(ramId, romId) {
     </div>
     <div class="weui-cells" style="border-radius:10px;overflow:hidden;border:0.5px solid var(--hairline);">
       <div class="weui-cell compact-cell">
-        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">盖子运存 · ${esc(ram[2])}</p><p class="model-meta-txt">${esc(ram[1])} · ${ram[5]}G · ${ram[4]}球 PoP</p></div>
+        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">盖子运存 · ${esc(ram[2])}</p><p class="model-meta-txt">${esc(ram[1])} · ${ram[5] != null ? `${ram[5]}G` : '单盖子运存'}${ram[4] ? ` · ${ram[4]}球 PoP` : ' · PoP'}</p></div>
         <div class="weui-cell__ft" style="font-weight:700;color:var(--ink-1);font-variant-numeric:tabular-nums;">${pRam != null ? fmtMoney(pRam) : '—'}</div>
       </div>
       <div class="weui-cell compact-cell">
-        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">独立字库 · ${esc(rom[2])}</p><p class="model-meta-txt">${esc(rom[1])} · ${rom[6] >= 1024 ? '1TB' : rom[6] + 'G'} · ${rom[4]}球 ${rom[3].toUpperCase()}</p></div>
+        <div class="weui-cell__bd"><p class="model-name-txt" style="font-size:14px;">独立字库 · ${esc(rom[2])}</p><p class="model-meta-txt">${esc(rom[1])} · ${rom[6] != null ? (rom[6] >= 1024 ? '1TB' : `${rom[6]}G`) : '独立字库'}${rom[4] ? ` · ${rom[4]}球 ${rom[3].toUpperCase()}` : ` · ${rom[3].toUpperCase()}`}</p></div>
         <div class="weui-cell__ft" style="font-weight:700;color:var(--ink-1);font-variant-numeric:tabular-nums;">${pRom != null ? fmtMoney(pRom) : '—'}</div>
       </div>
     </div>
@@ -2742,25 +2742,66 @@ function parseSpecRamRom(specStr) {
 function getVariantChipGroupsForSpec(vChips, specLabel) {
   const cap = parseSpecRamRom(specLabel);
   const cpus = vChips.filter(c => c[3] === 'cpu');
-  let rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
-  let roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
-  let combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
-  if (cap.ram != null && rams.length > 1) {
-    const matched = rams.filter(c => c[5] === cap.ram);
-    if (matched.length) rams = matched;
+  const rawRams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
+  const rawRoms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
+  const rawCombos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
+
+  // Strict capacity filter shared by Model Detail and Print Preview:
+  // ALWAYS check every chip (even single candidate); EXCLUDE known conflicting capacities.
+  let rams = rawRams;
+  let ramNeedsCheck = false;
+  if (cap.ram != null && rawRams.length > 0) {
+    const exact = rawRams.filter(c => c[5] === cap.ram);
+    const unknown = rawRams.filter(c => c[5] == null);
+    if (exact.length) {
+      rams = exact;
+    } else if (unknown.length) {
+      rams = unknown;
+      ramNeedsCheck = true;
+    } else {
+      rams = [];
+    }
   }
-  if (cap.rom != null && roms.length > 1) {
-    const matched = roms.filter(c => c[6] === cap.rom);
-    if (matched.length) roms = matched;
+
+  let roms = rawRoms;
+  let romNeedsCheck = false;
+  if (cap.rom != null && rawRoms.length > 0) {
+    const exact = rawRoms.filter(c => c[6] === cap.rom);
+    const unknown = rawRoms.filter(c => c[6] == null);
+    if (exact.length) {
+      roms = exact;
+    } else if (unknown.length) {
+      roms = unknown;
+      romNeedsCheck = true;
+    } else {
+      roms = [];
+    }
   }
-  if ((cap.ram != null || cap.rom != null) && combos.length > 1) {
-    const matched = combos.filter(c =>
+
+  let combos = rawCombos;
+  let comboNeedsCheck = false;
+  if ((cap.ram != null || cap.rom != null) && rawCombos.length > 0) {
+    const compatible = rawCombos.filter(c =>
+      (cap.ram == null || c[5] == null || c[5] === cap.ram) &&
+      (cap.rom == null || c[6] == null || c[6] === cap.rom)
+    );
+    const exact = compatible.filter(c =>
       (cap.ram == null || c[5] === cap.ram) &&
       (cap.rom == null || c[6] === cap.rom)
     );
-    if (matched.length) combos = matched;
+    if (exact.length) {
+      combos = exact;
+    } else if (compatible.length) {
+      combos = compatible;
+      comboNeedsCheck = true;
+    } else {
+      combos = [];
+    }
   }
-  return { cpus, rams, roms, combos };
+
+  const hadMemoryCandidates = (rawRams.length + rawRoms.length + rawCombos.length) > 0;
+  const filteredOutAllMemory = hadMemoryCandidates && (rams.length + roms.length + combos.length) === 0;
+  return { cpus, rams, roms, combos, ramNeedsCheck, romNeedsCheck, comboNeedsCheck, filteredOutAllMemory };
 }
 
 function getBoardVariantLabel(variantTuple) {
@@ -3378,11 +3419,25 @@ function redeemInviteCode(rawCode, isRenewDialog = false) {
     if (!isRenewDialog) render();
     return false;
   }
+  if (state.user.loggedIn && state.user.inviteCode && entry.inviterCode === state.user.inviteCode) {
+    state.gateError = '不能使用自己的邀请码进行自推或续期';
+    showToptips('不能使用自己的邀请码', 'warn');
+    if (!isRenewDialog) render();
+    return false;
+  }
   const curAccess = getUserAccessStatus();
-  const baseExpire = curAccess.allowed && !curAccess.permanent ? state.user.accessExpireAt : '';
-  const newExpire = entry.days == null ? null : addDaysFromDateStr(baseExpire, entry.days);
+  // Never shorten a permanent account or an existing longer expiration date
+  let newExpire;
+  if (curAccess.allowed && curAccess.permanent) {
+    newExpire = null;
+  } else if (entry.days == null) {
+    newExpire = null;
+  } else {
+    const baseExpire = curAccess.allowed && !curAccess.permanent ? state.user.accessExpireAt : '';
+    newExpire = addDaysFromDateStr(baseExpire, entry.days);
+  }
   if (!state.user.loggedIn || !state.user.invited) {
-    state.user = JSON.parse(JSON.stringify(PERM_PRESETS.authorized_stall.user));
+    state.user = JSON.parse(JSON.stringify(PERM_PRESETS.ordinary_vendor.user));
     state.user.invitedBy = `${entry.inviterName}(${entry.inviterCode})`;
     state.user.invitedByCode = entry.inviterCode;
   } else if (!state.user.invitedByCode) {
@@ -4705,6 +4760,7 @@ function renderSearch() {
   }
 
   return `
+    ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate}）· 当前断网，请联网更新后再参考</div>` : ''}
     <div style="position:sticky;top:0;z-index:10;">
       <div class="search-top-bar">
         <div class="search-pill">
@@ -4805,41 +4861,34 @@ function renderModelDetail() {
     `;
   };
   const renderChipRowsForVariant = (vChips, rightHtml = '') => {
-    const cpus = vChips.filter(c => c[3] === 'cpu');
-    let rams = vChips.filter(c => c[3] === 'lpddr_pop' || c[3] === 'lpddr_flat');
-    let roms = vChips.filter(c => c[3] === 'ufs' || c[3] === 'emmc' || c[3] === 'apple_nand');
-    let combos = vChips.filter(c => c[3] === 'emcp' || c[3] === 'umcp');
-    // Match active spec RAM/ROM capacity when multi-capacity chips exist on the same model
-    if (activeSpecCap.ram != null && rams.length > 1) {
-      const matched = rams.filter(c => c[5] === activeSpecCap.ram);
-      if (matched.length) rams = matched;
-    }
-    if (activeSpecCap.rom != null && roms.length > 1) {
-      const matched = roms.filter(c => c[6] === activeSpecCap.rom);
-      if (matched.length) roms = matched;
-    }
-    if ((activeSpecCap.ram != null || activeSpecCap.rom != null) && combos.length > 1) {
-      const matched = combos.filter(c =>
-        (activeSpecCap.ram == null || c[5] === activeSpecCap.ram) &&
-        (activeSpecCap.rom == null || c[6] === activeSpecCap.rom)
-      );
-      if (matched.length) combos = matched;
-    }
+    const {
+      cpus, rams, roms, combos,
+      ramNeedsCheck, romNeedsCheck, comboNeedsCheck, filteredOutAllMemory,
+    } = getVariantChipGroupsForSpec(vChips, activeSpecLabel);
     const rows = [];
-    if (cpus.length) rows.push({ key: 'CPU', chips: cpus, isCpu: true });
-    if (rams.length) rows.push({ key: '运存', chips: rams, isCpu: false });
-    if (roms.length) rows.push({ key: '闪存', chips: roms, isCpu: false });
-    if (combos.length) rows.push({ key: '合封', chips: combos, isCpu: false });
-    return rows.map((r, idx) => {
+    if (cpus.length) rows.push({ key: 'CPU', chips: cpus, isCpu: true, needsCheck: false });
+    if (rams.length) rows.push({ key: '运存', chips: rams, isCpu: false, needsCheck: ramNeedsCheck });
+    if (roms.length) rows.push({ key: '闪存', chips: roms, isCpu: false, needsCheck: romNeedsCheck });
+    if (combos.length) rows.push({ key: '合封', chips: combos, isCpu: false, needsCheck: comboNeedsCheck });
+    const rowsHtml = rows.map((r, idx) => {
       const isMulti = !r.isCpu && r.chips.length > 1;
+      const badgeTxt = r.needsCheck ? '需核对' : (isMulti ? '混用' : '');
       return `
         <div class="detail-chip-row">
-          <span class="detail-chip-key">${r.key}${isMulti ? `<span class="detail-chip-mix-hint">混用</span>` : ''}</span>
+          <span class="detail-chip-key">${r.key}${badgeTxt ? `<span class="detail-chip-mix-hint">${badgeTxt}</span>` : ''}</span>
           <div class="${isMulti ? 'detail-chip-stack' : 'detail-chip-val'}">${r.chips.map(c => renderChipPillWithBalls(c, r.isCpu)).join('')}</div>
           ${idx === 0 && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
         </div>
       `;
     }).join('');
+    const missingMemHtml = filteredOutAllMemory ? `
+      <div class="detail-chip-row">
+        <span class="detail-chip-key">芯片</span>
+        <div class="detail-chip-val" style="font-size:12.5px;color:var(--ink-2);">暂无资料（当前规格暂无匹配容量芯片）</div>
+        ${!rows.length && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
+      </div>
+    ` : '';
+    return rowsHtml + missingMemHtml;
   };
   const compactChipHtml = (() => {
     if (!showChipSection) return '';
@@ -5181,6 +5230,7 @@ function renderRecent() {
     { label: '清空', warn: true, onClick: () => { state.recent = []; showToptips('已清空', 'info'); render(); } }
   ]);
   return `
+    ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate}）· 当前断网，请联网更新后再参考</div>` : ''}
     <div class="ui-section-hd">
       <span>点选记录拉取最新报价</span>
       ${state.recent.length ? `<a href="javascript:;" style="color:var(--price-red);text-decoration:none;" onclick="window._clearRecent()">清空</a>` : ''}
@@ -5231,6 +5281,7 @@ function renderFeedback() {
     { id: 'other', label: '其他建议' },
   ];
   return `
+    ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate}）· 当前断网，请联网更新后再参考</div>` : ''}
     <div class="ui-section-hd"><span>反馈类型</span></div>
     <div class="ui-card" style="margin-top:0;">
       <div class="weui-cells weui-cells_radio">
@@ -5682,9 +5733,11 @@ function simulateRevokeStallBook() {
   if (wasUsingRevoked) {
     state.user.preferredBookId = getAuthorizedBooks()[0]?.id || '';
   }
-  if (state.focusCard) {
-    closeHalfDialog();
-    showToptips('价目权限已撤回，已自动退出客户展示卡并降级默认价格', 'warn');
+  const halfWrap = document.getElementById('halfDialogWrap');
+  const hadOpenPriceModal = Boolean(state.focusCard || (halfWrap && halfWrap.style.display === 'block'));
+  closeHalfDialog();
+  if (hadOpenPriceModal) {
+    showToptips('价目权限已撤回，已关闭含价弹窗并降级默认价格', 'warn');
   } else {
     showToptips('后台已收回「收机价」，自动降级默认价目表', 'warn');
   }
@@ -5829,22 +5882,13 @@ if (typeof location !== 'undefined' && typeof document !== 'undefined') {
   const reqId = Number(sp.get('modelId'));
   const reqPage = (sp.get('page') || '').trim();
   const forceGate = sp.get('gate') === '1';
+  const allowDemoBypass = sp.get('demo') === '1';
+
+  // Always check session & access BEFORE routing to deep links (unless explicit ?demo=1 preview)
   if (forceGate) {
     state.presetKey = 'uninvited_guest';
     state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
-    render();
-  } else if (reqId && RAW.models.some(m => m[0] === reqId)) {
-    state.historyStack = ['index'];
-    navigate('model-detail', { modelId: reqId, skipRecent: true });
-  } else if (reqPage === 'price-setting' || reqPage === 'mine' || reqPage === 'invitees') {
-    state.historyStack = (reqPage === 'price-setting' || reqPage === 'invitees') ? ['mine'] : [];
-    if (reqPage === 'price-setting') {
-      state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
-    }
-    state.page = reqPage;
-    render();
-  } else {
-    // Restore saved invite session in browser; first-time uninvited browser visitors see the Invite Gate!
+  } else if (!allowDemoBypass) {
     let restored = false;
     try {
       const saved = JSON.parse(localStorage.getItem('recycle_access_session') || 'null');
@@ -5861,6 +5905,19 @@ if (typeof location !== 'undefined' && typeof document !== 'undefined') {
       state.presetKey = 'uninvited_guest';
       state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
     }
+  }
+
+  if (reqId && RAW.models.some(m => m[0] === reqId)) {
+    state.historyStack = ['index'];
+    navigate('model-detail', { modelId: reqId, skipRecent: true });
+  } else if (reqPage === 'price-setting' || reqPage === 'mine' || reqPage === 'invitees') {
+    state.historyStack = (reqPage === 'price-setting' || reqPage === 'invitees') ? ['mine'] : [];
+    if (reqPage === 'price-setting') {
+      state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
+    }
+    state.page = reqPage;
+    render();
+  } else {
     render();
   }
 } else {
