@@ -4495,7 +4495,7 @@ function renderModelDetail() {
   const renderChipPillWithBalls = (c, isCpu = false) => {
     const sc = isCpu ? '' : formatCompactChipCap(c);
     const labelHtml = isCpu
-      ? esc(c[9] ? `${c[9]} · ${c[2]}` : c[2])
+      ? esc(c[9] && c[9].toUpperCase() !== String(c[2] || '').toUpperCase() ? `${c[9]} · ${c[2]}` : (c[9] || c[2]))
       : `<span class="detail-chip-vendor">${esc(c[1])}</span><span>${esc(c[2])}${sc ? ` · ${esc(sc)}` : ''}</span>`;
     return `
       <span class="detail-chip-item">
@@ -4561,8 +4561,10 @@ function renderModelDetail() {
     }
     if (chipVariants.length === 1) {
       const vChips = chipVariants[0][1].map(getChip).filter(Boolean);
+      const vnote = chipVariants[0][2] || '';
       const board = deriveBoardTypeFromChips(vChips);
-      const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(board.name)}</span>`;
+      const boardTag = (vnote && vnote.length <= 10 && !/[·|]/.test(vnote)) ? vnote : board.name;
+      const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(boardTag)}</span>`;
       return `<div class="detail-chip-inline" id="detailChipSection">${renderChipRowsForVariant(vChips, rightHtml)}</div>`;
     }
     // Same spec with multiple board variants (e.g. 顶配板 vs 盖子板, or 三颗料 AL00 vs 盖子板 AN00): inline board switcher!
