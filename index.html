@@ -1214,6 +1214,40 @@
   .ps-actions { padding: 14px 12px 26px; display: flex; flex-direction: column; gap: 9px; }
   .ps-sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
+  /* Invitees Page (我邀请的人) */
+  .inv-stat-card {
+    background: var(--bg-surface); border-radius: var(--radius-card); padding: 14px 10px;
+    margin: 10px 12px 0; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .inv-stat-col { position: relative; }
+  .inv-stat-col + .inv-stat-col::before {
+    content: ""; position: absolute; left: 0; top: 15%; bottom: 15%; width: 0.5px; background: var(--line);
+  }
+  .inv-stat-num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--ink-1); }
+  .inv-stat-num.is-active { color: var(--brand); }
+  .inv-stat-num.is-pending { color: #D97706; }
+  .inv-stat-lbl { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+  .inv-filter-bar { display: flex; gap: 7px; padding: 10px 12px 2px; flex-wrap: wrap; }
+  .inv-item { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border-bottom: 0.5px solid var(--line); }
+  .inv-item:last-child { border-bottom: none; }
+  .inv-avatar {
+    width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; background: var(--bg-subtle); color: var(--ink-2);
+  }
+  .inv-avatar.is-active { background: #E9F9EF; color: var(--brand); }
+  .inv-avatar.is-expired { background: #FEF2F2; color: #DC2626; }
+  .inv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .inv-name { font-size: 15px; font-weight: 600; color: var(--ink-1); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inv-badge { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .inv-badge.is-active { background: #E9F9EF; color: #059669; }
+  .inv-badge.is-pending { background: #F3F4F6; color: #6B7280; }
+  .inv-badge.is-expired { background: #FEF2F2; color: #DC2626; }
+  .inv-duration { font-size: 13.5px; font-weight: 600; color: var(--ink-1); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .inv-duration.is-pending { color: var(--ink-2); font-weight: 500; }
+  .inv-meta { font-size: 12px; color: var(--ink-3); margin-top: 3px; line-height: 1.4; }
+
   /* Accessibility & Large-Font Adaptations */
   .phone-screen button, .phone-screen input, .phone-screen textarea { font-family: inherit; }
   .phone-screen :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -1557,9 +1591,10 @@ const PERM_PRESETS = {
       canManageContact: true, contactName: '阿强收机摊', contactPhone: '13922886699', contactWechatQr: 'demo_qr_aq', showContactToInvitees: true,
       allowPublicBooks: true, grantedBookIds: ['recommended', 'stall_buy'], preferredBookId: 'channel',
       referrals: [
-        { nickname: '小*华', createdAt: '2026-11-24 18:22' },
-        { nickname: '深*龙哥', createdAt: '2026-11-23 11:05' },
-        { nickname: '城*回收', createdAt: '2026-11-21 15:40' },
+        { nickname: '小*华', invitedAt: `${addDaysFromNow(-12)} 18:22`, activatedAt: addDaysFromNow(-12), grantDays: 30, expireAt: addDaysFromNow(18) },
+        { nickname: '深*龙哥', invitedAt: `${addDaysFromNow(-45)} 11:05`, activatedAt: addDaysFromNow(-45), grantDays: null, expireAt: null },
+        { nickname: '华*数码', invitedAt: `${addDaysFromNow(-1)} 16:40`, activatedAt: '', grantDays: null, expireAt: '' },
+        { nickname: '城*回收', invitedAt: `${addDaysFromNow(-20)} 15:40`, activatedAt: addDaysFromNow(-20), grantDays: 7, expireAt: addDaysFromNow(-13) },
       ],
     },
   },
@@ -1569,7 +1604,11 @@ const PERM_PRESETS = {
       loggedIn: true, invited: true, accessExpireAt: addDaysFromNow(3),
       nickname: '新摊主小周', inviteCode: 'XZ5512', invitedBy: '阿强收机摊(AQ8829)', invitedByCode: 'AQ8829',
       canManageContact: false, contactName: '', contactPhone: '', contactWechatQr: '', showContactToInvitees: false,
-      allowPublicBooks: true, grantedBookIds: [], preferredBookId: 'channel', referrals: [],
+      allowPublicBooks: true, grantedBookIds: [], preferredBookId: 'channel',
+      referrals: [
+        { nickname: '阿*修机', invitedAt: `${addDaysFromNow(-5)} 14:10`, activatedAt: addDaysFromNow(-5), grantDays: 7, expireAt: addDaysFromNow(2) },
+        { nickname: '老*手机行', invitedAt: `${addDaysFromNow(-1)} 09:30`, activatedAt: '', grantDays: null, expireAt: '' },
+      ],
     },
   },
   exclusive_book: {
@@ -1579,7 +1618,10 @@ const PERM_PRESETS = {
       nickname: '合作档口A', inviteCode: 'DK6610', invitedBy: '', invitedByCode: '',
       canManageContact: true, contactName: '合作档口A', contactPhone: '', contactWechatQr: '', showContactToInvitees: true,
       allowPublicBooks: false, grantedBookIds: ['stall_buy'], preferredBookId: 'stall_buy',
-      referrals: [{ nickname: '李*手机', createdAt: '2026-11-25 09:12' }],
+      referrals: [
+        { nickname: '李*手机', invitedAt: `${addDaysFromNow(-18)} 09:12`, activatedAt: addDaysFromNow(-18), grantDays: 30, expireAt: addDaysFromNow(12) },
+        { nickname: '鑫*二手', invitedAt: `${addDaysFromNow(-2)} 19:05`, activatedAt: '', grantDays: null, expireAt: '' },
+      ],
     },
   },
   uninvited_guest: {
@@ -1855,6 +1897,7 @@ const state = {
     roundUnit: 10,
   },
   stallBuyDraft: null,
+  inviteeFilter: 'all',
 };
 
 const DEFAULT_STALL_BUY_CONFIG = {
@@ -3071,20 +3114,79 @@ function openConditionGuide(modelId) {
   openHalfDialog('判级说明', rows);
 }
 
-function openInviteDialog() {
-  const u = state.user;
-  const listHtml = u.referrals.length
-    ? `<div class="weui-cells" style="margin-top:8px;">${u.referrals.map(r => `
-        <div class="weui-cell" style="padding:12px 0;">
-          <div class="weui-cell__bd"><p style="font-size:15px;">${esc(r.nickname)}</p></div>
-          <div class="weui-cell__ft" style="font-size:13.5px;">${esc(r.createdAt)}</div>
-        </div>`).join('')}</div>`
-    : `<div class="weui-loadmore weui-loadmore_line"><span class="weui-loadmore__tips">暂无直推注册记录</span></div>`;
+function daysDiffLocal(fromDateStr, toDateStr) {
+  if (!fromDateStr || !toDateStr) return 0;
+  const a = new Date(fromDateStr + 'T00:00:00');
+  const b = new Date(toDateStr + 'T00:00:00');
+  if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+function getReferralMetrics(r) {
+  const todayStr = fmtLocalDate(new Date());
+  const invitedAt = r.invitedAt || r.createdAt || '';
+  if (!r.activatedAt) {
+    return {
+      status: 'pending',
+      badge: '未激活',
+      durationText: '尚未激活',
+      metaText: invitedAt ? `邀请于 ${invitedAt} · 等待对方输入邀请码激活` : '等待对方输入邀请码激活',
+      activatedDays: 0,
+      daysLeft: 0,
+    };
+  }
+  const permanent = r.expireAt === null;
+  if (permanent) {
+    const actDays = Math.max(1, daysDiffLocal(r.activatedAt, todayStr));
+    return {
+      status: 'active',
+      badge: '已激活',
+      durationText: `已激活 ${actDays} 天 · 永久有效`,
+      metaText: `激活日期 ${r.activatedAt} · 长期有效`,
+      activatedDays: actDays,
+      daysLeft: Infinity,
+    };
+  }
+  const daysLeft = daysDiffLocal(todayStr, r.expireAt);
+  if (daysLeft >= 0) {
+    const actDays = Math.max(1, daysDiffLocal(r.activatedAt, todayStr));
+    const remTxt = daysLeft === 0 ? '今日到期' : `剩余 ${daysLeft} 天`;
+    return {
+      status: 'active',
+      badge: '已激活',
+      durationText: `已激活 ${actDays} 天 · ${remTxt}`,
+      metaText: `激活于 ${r.activatedAt} · 有效期至 ${r.expireAt}${r.grantDays ? `（开通 ${r.grantDays} 天）` : ''}`,
+      activatedDays: actDays,
+      daysLeft,
+    };
+  }
+  const usedDays = r.grantDays || Math.max(1, daysDiffLocal(r.activatedAt, r.expireAt));
+  const expiredDays = Math.max(1, Math.abs(daysLeft));
+  return {
+    status: 'expired',
+    badge: '已到期',
+    durationText: `曾激活 ${usedDays} 天 · 已到期 ${expiredDays} 天`,
+    metaText: `激活于 ${r.activatedAt} · 到期日 ${r.expireAt}`,
+    activatedDays: usedDays,
+    daysLeft: 0,
+  };
+}
+function getReferralCounts(referrals = state.user.referrals || []) {
+  const out = { total: referrals.length, active: 0, pending: 0, expired: 0 };
+  for (const r of referrals) {
+    const st = getReferralMetrics(r).status;
+    if (st === 'active') out.active++;
+    else if (st === 'pending') out.pending++;
+    else out.expired++;
+  }
+  return out;
+}
 
-  openHalfDialog('邀请同行使用', `
-    <div style="background:var(--weui-BG-1);border-radius:8px;padding:16px;text-align:center;margin-bottom:16px;">
-      <div style="width:112px;height:112px;margin:0 auto 10px;background:#FFF;border:0.5px solid var(--weui-FG-3);border-radius:8px;display:flex;align-items:center;justify-content:center;">
-        <svg width="92" height="92" viewBox="0 0 96 96">
+function openInviteCodeDialog() {
+  const u = state.user;
+  openHalfDialog('我的邀请码', `
+    <div style="background:var(--weui-BG-1);border-radius:10px;padding:18px 16px;text-align:center;">
+      <div style="width:128px;height:128px;margin:0 auto 12px;background:#FFF;border:0.5px solid var(--weui-FG-3);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <svg width="104" height="104" viewBox="0 0 96 96">
           <rect width="96" height="96" fill="#FFF"/>
           <rect x="8" y="8" width="24" height="24" rx="2" stroke="#111" stroke-width="5" fill="none"/><rect x="15" y="15" width="10" height="10" fill="#111"/>
           <rect x="64" y="8" width="24" height="24" rx="2" stroke="#111" stroke-width="5" fill="none"/><rect x="71" y="15" width="10" height="10" fill="#111"/>
@@ -3094,16 +3196,84 @@ function openInviteDialog() {
           <rect x="42" y="66" width="16" height="8" fill="#111"/><rect x="68" y="64" width="18" height="20" fill="#111"/>
         </svg>
       </div>
-      <div style="font-size:14.5px;color:var(--weui-FG-1);">专属推荐码：<strong style="font-size:18px;color:var(--weui-FG-0);letter-spacing:1px;">${esc(u.inviteCode)}</strong></div>
-      <div style="font-size:13px;color:var(--weui-FG-2);margin-top:4px;">新同行首次微信登录自动绑定一级推荐关系</div>
-      <div style="display:flex;gap:10px;margin-top:14px;">
-        <a href="javascript:;" class="weui-btn weui-btn_default" style="flex:1;margin:0;padding:10px;font-size:15px;" onclick="copyText('${u.inviteCode}','推荐码已复制')">复制推荐码</a>
-        <a href="javascript:;" class="weui-btn weui-btn_primary" style="flex:1;margin:0;padding:10px;font-size:15px;" onclick="closeHalfDialog();showToptips('已调起微信转发（仅带推荐码）','success')">发给好友</a>
+      <div style="font-size:13.5px;color:var(--weui-FG-1);">专属邀请码</div>
+      <div style="font-size:24px;font-weight:700;color:var(--weui-FG-0);letter-spacing:2px;margin-top:2px;font-variant-numeric:tabular-nums;">${esc(u.inviteCode)}</div>
+      <div style="font-size:12.5px;color:var(--weui-FG-2);margin-top:6px;line-height:1.5;">发给同行输入激活后自动绑定一级邀请关系，<br/>可在「我邀请的人」查看是否激活与激活时长</div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <a href="javascript:;" class="weui-btn weui-btn_default" style="flex:1;margin:0;padding:10px;font-size:15px;" onclick="copyText('${u.inviteCode}','邀请码已复制')">复制邀请码</a>
+        <a href="javascript:;" class="weui-btn weui-btn_primary" style="flex:1;margin:0;padding:10px;font-size:15px;" onclick="closeHalfDialog();showToptips('已调起微信转发（仅带邀请码）','success')">发给好友</a>
       </div>
     </div>
-    <div style="font-size:14.5px;font-weight:600;color:var(--weui-FG-0);">我邀请的同行（共 ${u.referrals.length} 人 · 仅一级）</div>
-    ${listHtml}
   `);
+}
+function openInviteDialog() { openInviteCodeDialog(); }
+function openInviteesPage() {
+  state.inviteeFilter = 'all';
+  navigate('invitees');
+}
+function setInviteeFilter(f) {
+  state.inviteeFilter = f;
+  render();
+}
+function renderInvitees() {
+  const referrals = state.user.referrals || [];
+  const counts = getReferralCounts(referrals);
+  const f = state.inviteeFilter || 'all';
+  const enriched = referrals.map(r => ({ r, m: getReferralMetrics(r) }));
+  const filtered = f === 'all' ? enriched : enriched.filter(x => x.m.status === f);
+  const filterTabs = [
+    ['all', `全部 ${counts.total}`],
+    ['active', `已激活 ${counts.active}`],
+    ['pending', `未激活 ${counts.pending}`],
+    ['expired', `已到期 ${counts.expired}`],
+  ];
+
+  return `
+    <div class="inv-stat-card">
+      <div class="inv-stat-col">
+        <div class="inv-stat-num">${counts.total}</div>
+        <div class="inv-stat-lbl">总邀请人数</div>
+      </div>
+      <div class="inv-stat-col">
+        <div class="inv-stat-num is-active">${counts.active}</div>
+        <div class="inv-stat-lbl">已激活</div>
+      </div>
+      <div class="inv-stat-col">
+        <div class="inv-stat-num is-pending">${counts.pending}</div>
+        <div class="inv-stat-lbl">未激活</div>
+      </div>
+    </div>
+
+    <div class="inv-filter-bar">
+      ${filterTabs.map(([k, lbl]) => `
+        <button type="button" class="ps-quick-chip ${f === k ? 'active' : ''}" onclick="setInviteeFilter('${k}')">${lbl}</button>
+      `).join('')}
+    </div>
+
+    <div class="ui-card" style="margin-top:8px;">
+      ${filtered.length ? filtered.map(({ r, m }) => `
+        <div class="inv-item">
+          <div class="inv-avatar is-${m.status}">${esc((r.nickname || '同')[0])}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="inv-top">
+              <div class="inv-name">${esc(r.nickname)}</div>
+              <span class="inv-badge is-${m.status}">${esc(m.badge)}</span>
+            </div>
+            <div class="inv-duration is-${m.status}">${esc(m.durationText)}</div>
+            <div class="inv-meta">${esc(m.metaText)}</div>
+          </div>
+        </div>
+      `).join('') : `
+        <div class="weui-loadmore weui-loadmore_line" style="margin:28px auto;">
+          <span class="weui-loadmore__tips">${f === 'all' ? '暂未邀请同行，可先分享我的邀请码' : '该状态下暂无记录'}</span>
+        </div>
+      `}
+    </div>
+
+    <div style="padding:14px 12px 26px;">
+      <button type="button" class="ui-btn ui-btn-primary ui-btn-block" onclick="openInviteCodeDialog()">查看我的邀请码</button>
+    </div>
+  `;
 }
 
 function renderInviteGate() {
@@ -3272,6 +3442,7 @@ function renderChrome() {
     'recent': { title: '最近查询', tab: false, white: true },
     'feedback': { title: '反馈与建议', tab: false, white: true },
     'price-setting': { title: '收机价设置', tab: false, white: true },
+    'invitees': { title: '我邀请的人', tab: false, white: true },
   }[state.page];
 
   navWrap.className = 'wx-nav-wrap' + (meta.white ? ' nav-white' : '');
@@ -5167,13 +5338,28 @@ function renderMine() {
               </a>
             `;
           })()}
-          <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openInviteDialog()">
+          <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openInviteCodeDialog()">
             <div class="weui-cell__bd">
-              <p class="model-name-txt">邀请同行使用</p>
-              <p class="model-meta-txt">已直推 ${u.referrals.length} 位同行（仅一级推荐）</p>
+              <p class="model-name-txt">我的邀请码</p>
+              <p class="model-meta-txt">专属码 ${esc(u.inviteCode)} · 分享给同行输入激活</p>
             </div>
-            <div class="weui-cell__ft" style="font-size:13px;color:var(--ink-2);">明细</div>
+            <div class="weui-cell__ft" style="font-size:13px;color:var(--brand);font-weight:500;">邀请码</div>
           </a>
+          ${(() => {
+            const rc = getReferralCounts(u.referrals);
+            const sub = rc.total
+              ? `已激活 ${rc.active} 人 · 未激活 ${rc.pending} 人${rc.expired ? ` · 已到期 ${rc.expired} 人` : ''}`
+              : '暂未邀请同行（仅展示一级邀请）';
+            return `
+              <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openInviteesPage()">
+                <div class="weui-cell__bd">
+                  <p class="model-name-txt">我邀请的人</p>
+                  <p class="model-meta-txt">${esc(sub)}</p>
+                </div>
+                <div class="weui-cell__ft" style="font-size:13px;color:var(--ink-2);">${rc.total} 人</div>
+              </a>
+            `;
+          })()}
           ${u.canManageContact ? (() => {
             const parts = [u.contactPhone ? '手机号' : '', u.contactWechatQr ? '微信码' : ''].filter(Boolean);
             const hasAny = parts.length > 0;
@@ -5630,6 +5816,7 @@ function render() {
     'search': renderSearch, 'model-detail': renderModelDetail,
     'recent': renderRecent, 'feedback': renderFeedback,
     'price-setting': renderPriceSetting,
+    'invitees': renderInvitees,
   };
   document.getElementById('pageBody').innerHTML = map[state.page]();
   if (state.page === 'quotes') {
@@ -5668,8 +5855,8 @@ if (typeof location !== 'undefined' && typeof document !== 'undefined') {
   } else if (reqId && RAW.models.some(m => m[0] === reqId)) {
     state.historyStack = ['index'];
     navigate('model-detail', { modelId: reqId, skipRecent: true });
-  } else if (reqPage === 'price-setting' || reqPage === 'mine') {
-    state.historyStack = reqPage === 'price-setting' ? ['mine'] : [];
+  } else if (reqPage === 'price-setting' || reqPage === 'mine' || reqPage === 'invitees') {
+    state.historyStack = (reqPage === 'price-setting' || reqPage === 'invitees') ? ['mine'] : [];
     if (reqPage === 'price-setting') {
       state.stallBuyDraft = sanitizeStallBuyConfig(state.stallBuyConfig);
     }
