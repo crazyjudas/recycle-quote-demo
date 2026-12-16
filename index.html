@@ -1195,13 +1195,16 @@
     border: none; background: transparent; font-variant-numeric: tabular-nums; outline: none;
   }
   .ps-step-unit { font-size: 14px; font-weight: 600; color: var(--ink-2); }
-  .ps-quick-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .ps-quick-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
   .ps-quick-chip {
     border: 1px solid var(--line); background: var(--bg-surface); color: var(--ink-1);
-    border-radius: 16px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    border-radius: 16px; padding: 6px 2px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    text-align: center; white-space: nowrap;
   }
   .ps-quick-chip.active { border-color: var(--brand); background: #F0FAF4; color: var(--brand); font-weight: 600; }
-  .ps-round-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--line); flex-wrap: wrap; }
+  .ps-round-box { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--line); }
+  .ps-round-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ps-round-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   .ps-preview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .ps-preview-table th { font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: left; padding: 0 0 8px; border-bottom: 0.5px solid var(--line); }
   .ps-preview-table th:not(:first-child), .ps-preview-table td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1229,6 +1232,7 @@
   .inv-stat-num.is-pending { color: #D97706; }
   .inv-stat-lbl { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
   .inv-filter-bar { display: flex; gap: 7px; padding: 10px 12px 2px; flex-wrap: wrap; }
+  .inv-filter-bar .ps-quick-chip { padding: 5px 11px; }
   .inv-item { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border-bottom: 0.5px solid var(--line); }
   .inv-item:last-child { border-bottom: none; }
   .inv-avatar {
@@ -3512,34 +3516,7 @@ function renderIndex() {
       </div>
     ` : ''}
 
-    <!-- 2. Recent Queries (Top Priority Card) -->
-    <div class="ui-card">
-      <div class="ui-card-hd">
-        <span class="ui-card-title">最近查询</span>
-        <a href="javascript:;" class="ui-card-action" onclick="navigate('recent')">全部</a>
-      </div>
-      <div class="weui-cells">
-        ${state.recent.slice(0, 3).map(r => {
-          const m = getModel(r.modelId);
-          const b = getBrandObj(m[2]);
-          const catTag = getCatMeta(m[1]).short;
-          const specLabel = [r.cap, r.warranty].filter(Boolean).join(' · ');
-          const meta = [hasBrandInName(m[4], b.name) ? '' : b.name, catTag, specLabel, r.time].filter(Boolean).join(' · ');
-          return `
-            <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="navigate('model-detail', { modelId:${m[0]}, cap:'${esc(r.cap || '')}', warranty:'${esc(r.warranty || '')}' })">
-              <div class="weui-cell__hd" style="margin-right:10px;">${renderBrandLogo(b, 'sm')}</div>
-              <div class="weui-cell__bd" style="min-width:0;">
-                <p class="model-name-txt">${esc(m[4])}</p>
-                <p class="model-meta-txt">${esc(meta)}</p>
-              </div>
-              <div class="weui-cell__ft">${renderListMaxPriceHtml(m, r.cap || '')}</div>
-            </a>
-          `;
-        }).join('') || `<div class="weui-loadmore weui-loadmore_line" style="margin:14px auto;"><span class="weui-loadmore__tips">暂无查询记录</span></div>`}
-      </div>
-    </div>
-
-    <!-- 3. Recovery Categories (2-Col Phone Hero + 3-Col Digital Electronics: Laptop / Camera / Tablet) -->
+    <!-- 2. Recovery Categories (Hero 2-Col: 环保机 + 主板芯片; Secondary 2x2: 靓机 / 平板 / 笔记本 / 相机) -->
     <div class="home-cat-row">
       <a href="javascript:;" class="home-cat-tile ${state.lastCat === 1 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:1 })">
         <div class="home-cat-top">
@@ -3551,19 +3528,39 @@ function renderIndex() {
           <div class="home-cat-desc">开机 / 屏坏 / 不开机</div>
         </div>
       </a>
-      <a href="javascript:;" class="home-cat-tile ${state.lastCat === 0 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:0 })">
+      <a href="javascript:;" class="home-cat-tile ${state.lastCat === 5 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:5 })">
         <div class="home-cat-top">
-          <div class="home-cat-icon">${SVG.mintPhone}</div>
-          ${state.lastCat === 0 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
+          <div class="home-cat-icon">${SVG.chip}</div>
+          ${state.lastCat === 5 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
         </div>
         <div>
-          <div class="home-cat-name">靓机回收</div>
-          <div class="home-cat-desc">按容量与成色查价</div>
+          <div class="home-cat-name">主板芯片</div>
+          <div class="home-cat-desc">顶配单颗 / 盖子组装</div>
         </div>
       </a>
     </div>
 
     <div class="home-digital-row">
+      <a href="javascript:;" class="home-digital-tile ${state.lastCat === 0 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:0 })">
+        <div class="home-cat-top">
+          <div class="home-digital-ico">${SVG.mintPhone}</div>
+          ${state.lastCat === 0 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
+        </div>
+        <div>
+          <div class="home-digital-name">靓机回收</div>
+          <div class="home-digital-sub">按容量与成色查价</div>
+        </div>
+      </a>
+      <a href="javascript:;" class="home-digital-tile ${state.lastCat === 4 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:4 })">
+        <div class="home-cat-top">
+          <div class="home-digital-ico">${SVG.tablet}</div>
+          ${state.lastCat === 4 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
+        </div>
+        <div>
+          <div class="home-digital-name">平板电脑</div>
+          <div class="home-digital-sub">iPad / 华为 / 小米</div>
+        </div>
+      </a>
       <a href="javascript:;" class="home-digital-tile ${state.lastCat === 2 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:2 })">
         <div class="home-cat-top">
           <div class="home-digital-ico">${SVG.laptop}</div>
@@ -3582,26 +3579,6 @@ function renderIndex() {
         <div>
           <div class="home-digital-name">相机数码</div>
           <div class="home-digital-sub">微单 / 云台</div>
-        </div>
-      </a>
-      <a href="javascript:;" class="home-digital-tile ${state.lastCat === 4 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:4 })">
-        <div class="home-cat-top">
-          <div class="home-digital-ico">${SVG.tablet}</div>
-          ${state.lastCat === 4 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
-        </div>
-        <div>
-          <div class="home-digital-name">平板电脑</div>
-          <div class="home-digital-sub">iPad / 华为 / 小米</div>
-        </div>
-      </a>
-      <a href="javascript:;" class="home-digital-tile ${state.lastCat === 5 ? 'is-active' : ''}" onclick="navigate('quotes', { cat:5 })">
-        <div class="home-cat-top">
-          <div class="home-digital-ico">${SVG.chip}</div>
-          ${state.lastCat === 5 ? '<span class="home-cat-dot" aria-label="当前常用"></span>' : ''}
-        </div>
-        <div>
-          <div class="home-digital-name">主板芯片</div>
-          <div class="home-digital-sub">顶配单颗 / 盖子组装</div>
         </div>
       </a>
     </div>
@@ -3889,11 +3866,11 @@ function renderQuotes() {
     <div class="quotes-tabs" role="tablist">
       ${[
         { id: 1, label: '环保机' },
+        { id: 5, label: '芯片' },
         { id: 0, label: '靓机' },
+        { id: 4, label: '平板' },
         { id: 2, label: '笔记本' },
         { id: 3, label: '相机' },
-        { id: 4, label: '平板' },
-        { id: 5, label: '芯片' },
       ].map(c => `
         <div class="quotes-tab ${state.quotesCat === c.id ? 'active' : ''}" role="tab" onclick="saveLastCat(${c.id});state.quotesCat=${c.id};state.quotesSeries='';state.inBrandFilter='';state.quotesPageSize=35;state.quotesRightScroll=0;render()">${c.label}</div>
       `).join('')}
@@ -5513,7 +5490,8 @@ function renderPriceSetting() {
   const d = getPriceSettingDraft();
   const isPct = d.adjustMode === 'percent';
   const stepAmt = isPct ? 1 : 10;
-  const quickVals = isPct ? [-5, -8, -10, -12, -15, -20, 0] : [-30, -50, -100, -150, -200, -300, 0];
+  const quickVals = isPct ? [-5, -10, -15, -20, 0] : [-50, -100, -200, -300, 0];
+  const roundExample = d.roundUnit === 10 ? '例：¥884 → ¥880' : (d.roundUnit === 5 ? '例：¥884 → ¥885' : '例：¥884 → ¥884');
   const baseLabel = getBaseBookLabel(d.baseBookId);
   const previewRows = getPriceSettingPreviewRows(d);
   const activeBook = getActiveBook();
@@ -5560,14 +5538,17 @@ function renderPriceSetting() {
       </div>
       <div class="ps-quick-row">
         ${quickVals.map(v => {
-          const lbl = v === 0 ? '同基准' : (isPct ? `${v}%` : `${v}元`);
+          const lbl = v === 0 ? (isPct ? '0%' : '0元') : (isPct ? `${v}%` : `${v}`);
           return `<button type="button" class="ps-quick-chip ${d.adjustValue === v ? 'active' : ''}" onclick="setPriceSettingValue(${v})">${lbl}</button>`;
         }).join('')}
       </div>
-      <div class="ps-round-row">
-        <span style="font-size:13px;color:var(--ink-2);font-weight:500;">取整方式</span>
-        <div style="display:flex;gap:6px;">
-          ${[[10, '按10元'], [5, '按5元'], [1, '精确到1元']].map(([u, lbl]) => `
+      <div class="ps-round-box">
+        <div class="ps-round-hd">
+          <span style="font-size:13px;color:var(--ink-1);font-weight:600;">价格抹零</span>
+          <span style="font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;">${roundExample}</span>
+        </div>
+        <div class="ps-round-grid">
+          ${[[10, '凑整十'], [5, '凑整五'], [1, '不抹零']].map(([u, lbl]) => `
             <button type="button" class="ps-quick-chip ${d.roundUnit === u ? 'active' : ''}" onclick="setPriceSettingRound(${u})">${lbl}</button>
           `).join('')}
         </div>
