@@ -2012,6 +2012,12 @@ function calcBookPrice(baseVal, book) {
 }
 /* V0.6 Chip Helpers: Zero-redundancy derivation from chip.chip_type / bga_balls / ram_gb / rom_gb */
 function getChip(id) { return CHIPS_BY_ID.get(id) || null; }
+function getChipRealBasePrice(c) {
+  if (!c || c[7] == null) return null;
+  // Strictly exclude demo/reference fallback chip prices from live quotes, search, and combo totals
+  if (c[10] === 'demo') return null;
+  return c[7];
+}
 function getChipTypeLabel(t) {
   return ({
     cpu: '处理器 (CPU)',
@@ -2082,7 +2088,8 @@ function openChipFocusCard(chipId) {
   if (!c) return;
   const isCpu = c[3] === 'cpu';
   const board = deriveBoardTypeFromChips([c]);
-  const amt = (!state.expired && book && c[7] != null) ? calcBookPrice(c[7], book) : null;
+  const realBase = getChipRealBasePrice(c);
+  const amt = (!state.expired && book && realBase != null) ? calcBookPrice(realBase, book) : null;
   const isSingleBoard = c[3] === 'emcp' || c[3] === 'umcp';
   const unitLabel = isSingleBoard ? '/ 块（单主板）' : '/ 颗';
   const html = `
@@ -2100,9 +2107,9 @@ function openChipFocusCard(chipId) {
           <span style="font-size:22px;font-weight:700;color:var(--price-red);">¥</span>
           <span style="font-size:44px;font-weight:700;color:var(--price-red);font-variant-numeric:tabular-nums;line-height:1;">${Number(amt).toLocaleString('zh-CN')}</span>
           <span style="font-size:14px;color:var(--ink-2);margin-left:3px;">${unitLabel}</span>
-        ` : `<div style="font-size:20px;font-weight:700;color:var(--link);">${state.expired ? '报价已过期' : (isCpu ? '随整机 / 套件人工核价' : '暂无可用报价')}</div>`}
+        ` : `<div style="font-size:20px;font-weight:700;color:var(--link);">${state.expired ? '报价已过期' : (isCpu ? '随整机 / 套件人工核价' : '暂无实采报价（人工核价）')}</div>`}
       </div>
-      <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · ${c[10] === 'demo' ? '演示参考价' : (c[10] === 'manual' ? '自有核定价' : `快照 ${RAW.chipSnapshotDate || RAW.snapshotDate}`)}</div>
+      <div style="font-size:12px;color:rgba(0,0,0,0.45);">类型：${esc(getChipTypeLabel(c[3]))} · ${c[10] === 'demo' ? '未实采（仅资料参考）' : (c[10] === 'manual' ? '自有核定价' : `芯片快照 ${RAW.chipSnapshotDate || RAW.snapshotDate}`)}</div>
     </div>
     ${c[8] ? `
       <div style="background:var(--bg-canvas);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-2);line-height:1.55;">
@@ -2119,8 +2126,8 @@ function openChipFocusCard(chipId) {
 function openCoverComboFocusCard(ramId, romId) {
   const ram = getChip(ramId), rom = getChip(romId), book = getActiveBook();
   if (!ram || !rom) return;
-  const pRam = (!state.expired && book) ? calcBookPrice(ram[7], book) : null;
-  const pRom = (!state.expired && book) ? calcBookPrice(rom[7], book) : null;
+  const pRam = (!state.expired && book) ? calcBookPrice(getChipRealBasePrice(ram), book) : null;
+  const pRom = (!state.expired && book) ? calcBookPrice(getChipRealBasePrice(rom), book) : null;
   const total = (pRam != null && pRom != null) ? (pRam + pRom) : null;
   const html = `
     <div style="text-align:center;padding:6px 0 12px;">
@@ -3394,6 +3401,7 @@ function saveAccessSession() {
   try {
     if (state.user.loggedIn && state.user.invited) {
       localStorage.setItem('recycle_access_session', JSON.stringify({
+        presetKey: state.presetKey || 'ordinary_vendor',
         invited: true,
         accessExpireAt: state.user.accessExpireAt,
         invitedBy: state.user.invitedBy,
@@ -3403,6 +3411,28 @@ function saveAccessSession() {
       localStorage.removeItem('recycle_access_session');
     }
   } catch (e) {}
+}
+function restoreAccessSessionFromStorage() {
+  // Always start from zero-privilege uninvited_guest; NEVER merge session onto authorized_stall!
+  state.presetKey = 'uninvited_guest';
+  state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
+  try {
+    const saved = JSON.parse(localStorage.getItem('recycle_access_session') || 'null');
+    if (saved && saved.invited) {
+      const targetKey = (saved.presetKey && PERM_PRESETS[saved.presetKey] && saved.presetKey !== 'uninvited_guest')
+        ? saved.presetKey
+        : 'ordinary_vendor';
+      state.presetKey = targetKey;
+      state.user = JSON.parse(JSON.stringify(PERM_PRESETS[targetKey].user));
+      state.user.loggedIn = true;
+      state.user.invited = true;
+      state.user.accessExpireAt = saved.accessExpireAt;
+      if (saved.invitedBy !== undefined) state.user.invitedBy = saved.invitedBy;
+      if (saved.invitedByCode !== undefined) state.user.invitedByCode = saved.invitedByCode;
+      return true;
+    }
+  } catch (e) {}
+  return false;
 }
 function redeemInviteCode(rawCode, isRenewDialog = false) {
   const code = String(rawCode || '').trim().toUpperCase();
@@ -3437,6 +3467,7 @@ function redeemInviteCode(rawCode, isRenewDialog = false) {
     newExpire = addDaysFromDateStr(baseExpire, entry.days);
   }
   if (!state.user.loggedIn || !state.user.invited) {
+    state.presetKey = 'ordinary_vendor';
     state.user = JSON.parse(JSON.stringify(PERM_PRESETS.ordinary_vendor.user));
     state.user.invitedBy = `${entry.inviterName}(${entry.inviterCode})`;
     state.user.invitedByCode = entry.inviterCode;
@@ -3707,7 +3738,7 @@ function renderChipCatalogBody() {
           </div>
           <div class="weui-cells">
             ${cpuChips.map(c => {
-              const amt = (book && !state.expired && c[7] != null) ? calcBookPrice(c[7], book) : null;
+              const amt = (book && !state.expired) ? calcBookPrice(getChipRealBasePrice(c), book) : null;
               return `
                 <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
                   <div class="weui-cell__bd" style="min-width:0;">
@@ -3725,12 +3756,14 @@ function renderChipCatalogBody() {
   }
 
   if (state.chipTab === 'combo') {
-    const selRam = getChip(state.comboRamId) || popRams[0];
-    const selRom = getChip(state.comboRomId) || discRoms[0];
+    const livePopRams = popRams.filter(c => getChipRealBasePrice(c) != null);
+    const liveDiscRoms = discRoms.filter(c => getChipRealBasePrice(c) != null);
+    const selRam = getChip(state.comboRamId) || livePopRams[0] || popRams[0];
+    const selRom = getChip(state.comboRomId) || liveDiscRoms[0] || discRoms[0];
     if (selRam) state.comboRamId = selRam[0];
     if (selRom) state.comboRomId = selRom[0];
-    const pRam = (selRam && book && !state.expired) ? calcBookPrice(selRam[7], book) : null;
-    const pRom = (selRom && book && !state.expired) ? calcBookPrice(selRom[7], book) : null;
+    const pRam = (selRam && book && !state.expired) ? calcBookPrice(getChipRealBasePrice(selRam), book) : null;
+    const pRom = (selRom && book && !state.expired) ? calcBookPrice(getChipRealBasePrice(selRom), book) : null;
     const total = (pRam != null && pRom != null) ? (pRam + pRom) : null;
 
     const ramBallOpts = [496, 315, 200, 178, 556, 366, 376, 256];
@@ -3783,7 +3816,7 @@ function renderChipCatalogBody() {
           </div>
           <div class="weui-cells">
             ${ramSliced.map(c => {
-              const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+              const amt = (book && !state.expired) ? calcBookPrice(getChipRealBasePrice(c), book) : null;
               const on = selRam && selRam[0] === c[0];
               return `
                 <a href="javascript:;" class="weui-cell compact-cell" style="background:${on ? 'var(--brand-tint)' : 'var(--bg-surface)'};" onclick="state.comboRamId=${c[0]};render()">
@@ -3814,7 +3847,7 @@ function renderChipCatalogBody() {
           </div>
           <div class="weui-cells">
             ${romSliced.map(c => {
-              const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+              const amt = (book && !state.expired) ? calcBookPrice(getChipRealBasePrice(c), book) : null;
               const on = selRom && selRom[0] === c[0];
               return `
                 <a href="javascript:;" class="weui-cell compact-cell" style="background:${on ? 'var(--brand-tint)' : 'var(--bg-surface)'};" onclick="state.comboRomId=${c[0]};render()">
@@ -3881,7 +3914,7 @@ function renderChipCatalogBody() {
           ${sliced.length ? `
             <div class="weui-cells" style="margin-top:0;">
               ${sliced.map(c => {
-                const amt = (book && !state.expired) ? calcBookPrice(c[7], book) : null;
+                const amt = (book && !state.expired) ? calcBookPrice(getChipRealBasePrice(c), book) : null;
                 return `
                   <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
                     <div class="weui-cell__bd" style="min-width:0;">
@@ -3935,7 +3968,7 @@ function renderQuotes() {
   if (state.quotesCat === 5) {
     return `
       <div class="quotes-root">
-        ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate} 09:00）· 断网模式</div>` : ''}
+        ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（芯片快照 ${RAW.chipSnapshotDate || RAW.snapshotDate}）· 断网模式</div>` : ''}
         ${quotesTabsHtml}
         <div class="quotes-meta-strip">
           <span>共收录 ${(RAW.chips || []).length} 颗芯片 · 更新 ${(RAW.chipSnapshotDate || RAW.snapshotDate).slice(5)}</span>
@@ -4711,7 +4744,7 @@ function renderSearch() {
           ${chipResults.slice(0, 6).map(({ c, reason }) => {
             const isCpu = c[3] === 'cpu';
             const board = deriveBoardTypeFromChips([c]);
-            const amt = (book && !state.expired && c[7] != null) ? calcBookPrice(c[7], book) : null;
+            const amt = (book && !state.expired) ? calcBookPrice(getChipRealBasePrice(c), book) : null;
             return `
               <a href="javascript:;" class="weui-cell weui-cell_access compact-cell" onclick="openChipFocusCard(${c[0]})">
                 <div class="weui-cell__hd" style="margin-right:10px;"><span class="brand-logo-fallback" style="background:var(--brand-tint);color:var(--brand);">${isCpu ? 'U' : '芯'}</span></div>
@@ -4760,7 +4793,7 @@ function renderSearch() {
   }
 
   return `
-    ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（${RAW.snapshotDate}）· 当前断网，请联网更新后再参考</div>` : ''}
+    ${state.offline ? `<div class="offline-strip"><strong>历史报价</strong>（手机 ${RAW.snapshotDate} / 芯片 ${RAW.chipSnapshotDate || RAW.snapshotDate}）· 当前断网，请联网更新后再参考</div>` : ''}
     <div style="position:sticky;top:0;z-index:10;">
       <div class="search-top-bar">
         <div class="search-pill">
@@ -4884,7 +4917,10 @@ function renderModelDetail() {
     const missingMemHtml = filteredOutAllMemory ? `
       <div class="detail-chip-row">
         <span class="detail-chip-key">芯片</span>
-        <div class="detail-chip-val" style="font-size:12.5px;color:var(--ink-2);">暂无资料（当前规格暂无匹配容量芯片）</div>
+        <div class="detail-chip-val" style="font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+          <span>暂无资料（当前规格暂无匹配容量芯片）</span>
+          <a href="javascript:;" class="detail-chip-inline-link" onclick="navigate('quotes', { cat: 5 })">查芯片库 ›</a>
+        </div>
         ${!rows.length && rightHtml ? `<div class="detail-chip-right">${rightHtml}</div>` : ''}
       </div>
     ` : '';
@@ -5889,21 +5925,11 @@ if (typeof location !== 'undefined' && typeof document !== 'undefined') {
     state.presetKey = 'uninvited_guest';
     state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
   } else if (!allowDemoBypass) {
-    let restored = false;
-    try {
-      const saved = JSON.parse(localStorage.getItem('recycle_access_session') || 'null');
-      if (saved && saved.invited) {
-        state.user.loggedIn = true;
-        state.user.invited = true;
-        state.user.accessExpireAt = saved.accessExpireAt;
-        if (saved.invitedBy) state.user.invitedBy = saved.invitedBy;
-        if (saved.invitedByCode) state.user.invitedByCode = saved.invitedByCode;
-        restored = true;
-      }
-    } catch (e) {}
-    if (!restored && /^https?:/.test(location.protocol || '')) {
-      state.presetKey = 'uninvited_guest';
-      state.user = JSON.parse(JSON.stringify(PERM_PRESETS.uninvited_guest.user));
+    const restored = restoreAccessSessionFromStorage();
+    if (!restored && !/^https?:/.test(location.protocol || '')) {
+      // Local file:// preview defaults to authorized_stall; http(s) visitors without session stay uninvited_guest
+      state.presetKey = 'authorized_stall';
+      state.user = JSON.parse(JSON.stringify(PERM_PRESETS.authorized_stall.user));
     }
   }
 
