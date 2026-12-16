@@ -4563,7 +4563,8 @@ function renderModelDetail() {
       const vChips = chipVariants[0][1].map(getChip).filter(Boolean);
       const vnote = chipVariants[0][2] || '';
       const board = deriveBoardTypeFromChips(vChips);
-      const boardTag = (vnote && vnote.length <= 10 && !/[·|]/.test(vnote)) ? vnote : board.name;
+      const isStdBoard = /^(顶配板|盖子板|三颗料|苹果双层板)/.test(vnote);
+      const boardTag = isStdBoard ? vnote : board.name;
       const rightHtml = `<span class="chip-tag chip-tag-brand">${esc(boardTag)}</span>`;
       return `<div class="detail-chip-inline" id="detailChipSection">${renderChipRowsForVariant(vChips, rightHtml)}</div>`;
     }
